@@ -1,7 +1,16 @@
 [build]
   publish = "."
   functions = "netlify/functions"
-  # Static single-file — no build step
+  # v0.5.0: one tiny build step — swaps the STREET key placeholders for env values (scripts/inject-env.mjs).
+  # Set GOOGLE_MAPS_WEB_KEY (referrer-restricted) and MAPILLARY_CLIENT_TOKEN in Netlify → Site configuration → Environment variables.
+  # Unset → the page still builds and STREET shows "not configured" (no fake coverage).
+  command = "node scripts/inject-env.mjs"
+
+[build.environment]
+  # The Google web key and Mapillary client token are browser-side by design (referrer-restricted), so they end up in the
+  # published HTML. Tell Netlify's secret scanner those two values are expected there; every other secret is still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "GOOGLE_MAPS_WEB_KEY,MAPILLARY_CLIENT_TOKEN"
+  SECRETS_SCAN_SMART_DETECTION_OMIT_PATHS = "index.html,NEXUS-EYE.html"
 
 [[headers]]
   for = "/*"
@@ -39,6 +48,7 @@
     Content-Type = "image/svg+xml"
     Cache-Control = "public, max-age=86400"
 
+# v0.5.0: lib/ also holds self-hosted MapillaryJS 4.1.2 (MIT), loaded only when a Mapillary view opens
 # v0.4.0: self-hosted satellite.js 5.0.0 (versioned file name → long cache is safe)
 [[headers]]
   for = "/lib/*"
