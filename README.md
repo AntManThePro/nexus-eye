@@ -1,4 +1,4 @@
-# NEXUS EYE v0.4.13
+# NEXUS EYE v0.5.0
 
 Field-ops planet console by DoubleA (@AntManThePro). A photoreal globe with live public intel — quakes, weather alerts, launches, satellites, aurora, fires, volcanoes, marine buoys, public CCTV snapshots, and a White County, Arkansas safety card (rivers and lake first). Original NEXUS build, from scratch. Not perfect, just real.
 
@@ -27,12 +27,14 @@ Field-ops planet console by DoubleA (@AntManThePro). A photoreal globe with live
 - WHITE CO · White County, Arkansas (Searcy): Little Red River and Greers Ferry Lake first, then every public NWS alert for the county (ARC145 + ARZ033), plus upstream Cleburne flood/hydro products for Greers Ferry. Gauges from NWS NWPS (Judsonia, Georgetown, Augusta) with USGS backup; the USGS Searcy site is shown as no current data. Lake level and official dam outflow from USACE Little Rock District CWMS. Also USGS quakes in a 60 km radius, NASA FIRMS hotspots in the county bbox, a modeled AQI, and the SPC Day 1 outlook. Each source has its own LIVE/STALE/OFFLINE. Deep-link `?alerts=ar`. Via `/api/wcalert`.
 - SCRUB · on a TREND sparkline, hover or arrow keys read a single measured point (click/tap pins it; Escape or the ✕ clears). The first 8 px of a touch decide the axis: sideways scrubs, vertical scrolls the card. The readout, ring and line always come from readings already drawn on the card, never a newer undrawn pull. Nothing between readings is interpolated. While a scrub is held, the TREND header age keeps counting and the header flips LIVE→STALE the moment the data is stale; the readout, ring and line stay put until release.
 - WHITE CO · White County, Arkansas (Searcy) via `/api/wcalert` — rail button WHITE CO or the WHITE CO badge. River and lake first: NWS flood products for ARC145 + ARZ033 (flood watch/warning, flash flood warning, river flood warning, hydrologic outlook); NWS National Water Prediction Service stage, flood categories and forecast crest for the Little Red River at Judsonia and the White River at Georgetown; USGS readings for the Little Red near Dewey (just above Searcy, no NWS flood stage) and as backup for the NWS gauges; USACE Little Rock District Greers Ferry Lake level, flood-pool use and dam release. Then every other NWS alert for the county, the SPC Day 1 outlook over Searcy, USGS quakes within 60 km (7 days), NASA FIRMS hotspots inside the county bounding box (24 h), and modeled air quality (no keyless monitor feed). Each section has its own LIVE / STALE / OFFLINE from its own pull time; nothing is invented. Polls every 5 min in the background (2 min while open) so the badge flags a flood or warning without the card open. Includes the iDrive Arkansas "Traveler Information" link (new window, courtesy of the Arkansas Department of Transportation); no Arkansas cameras are shown, per ARDOT's camera terms.
+- STREET · v0.5.0 — on any CCTV card, STREET drops to the nearest street-level view aimed at that camera (Google Street View first, Mapillary on a Google miss, 100 m max). It flies down on the globe, then the viewer fades in full-screen (the globe is hidden while it is open). The header always shows the provider, the distance from the camera and the capture date of the view on screen (STALE for 2017 or older); flat Mapillary frames say "flat photo, not a 360 view". No imagery within 100 m → STREET stays visible but greyed with "No street imagery here". No provider key on the build → "not configured", never a fake result. Mapillary viewer: MapillaryJS 4.1.2, self-hosted in `lib/` (MIT).
+- BRIEF · v0.5.0 — "what am I looking at?": a plain-language card with one sourced, timestamped line per feed (camera, street imagery, NWS alerts at the point, Open-Meteo weather labeled MODEL, FIRMS and USGS when those layers are loaded) and a rule-based GO / CAUTION / AVOID verdict with its reasons. A missing feed says "not available".
 - ORBIT · KEPLER
 - CCTV · PUBLIC 8,334-cam catalog (4 dead TxDOT cameras removed) · `/api/cam` names failures and holds a last-good frame as STALE. "NO NEW FRAME" only if the source re-stamped identical bytes (frozen) or nothing changed for 3× cadence (min 10 min). ALERTS · NWS is LIVE only when our pull is < 10 min old AND the NWS `updated` time is present, not in the future, and not older than 60 min; otherwise STALE (or OFFLINE if we have never pulled).
 
 ## Stack
 
-Three.js r128 (CDN) · satellite.js 5.0.0 (self-hosted, `lib/`) · vanilla JS · single HTML · Netlify Functions · mobile + desktop
+Three.js r128 (CDN) · satellite.js 5.0.0 + MapillaryJS 4.1.2 (self-hosted, `lib/`) · Google Maps JS (Street View, loaded on demand) · vanilla JS · single HTML · Netlify Functions · mobile + desktop
 
 ## Links
 
@@ -57,3 +59,12 @@ v0.4.1-launch — LAUNCH layer (LL2 schedule), pad card, paced hourly refresh/ba
 v0.4.0-sats — SATS layer (CelesTrak GP + SGP4), satellite card, paced refresh/backoff, tap priority rule, 11 px badges.
 v0.3.9-nws — NWS active-alerts layer (polygons, list, detail card, TX filter), touch tap tolerance, expiry/freshness rules.
 v0.3.8.1-icon — home-screen icon + PWA manifest. v0.3.8-cctv — CCTV pack. v0.3.7 — HAZ layer, QUAKE honesty fix.
+
+## STREET keys (v0.5.0)
+
+Two browser-side keys, injected at build time by `scripts/inject-env.mjs` (the Netlify build command). Never commit them.
+
+- `GOOGLE_MAPS_WEB_KEY` — Google Maps JavaScript API key, restricted to the site's HTTP referrers and to the Maps JavaScript API.
+- `MAPILLARY_CLIENT_TOKEN` — Mapillary v4 client token.
+
+Unset → that provider shows "not configured". `nexus-eye-server-2` is not used by the page and stays env-only on the server side.
