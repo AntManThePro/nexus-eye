@@ -4,8 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#07070a"/>
-<meta name="description" content="NEXUS EYE v0.4.13 — photoreal field-ops planet console by DoubleA (@AntManThePro)"/>
-<title>NEXUS EYE · v0.4.13</title>
+<meta name="description" content="NEXUS EYE v0.5.0 — photoreal field-ops planet console by DoubleA (@AntManThePro)"/>
+<title>NEXUS EYE · v0.5.0</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"/>
@@ -431,6 +431,54 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
 /* NEXUS egg: footer fine print only — no JS, no behavior change */
 .egg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(4px + var(--safe-b));z-index:11;pointer-events:none;font-size:9px;letter-spacing:.04em;color:rgba(0,255,135,.45);text-align:center;max-width:94vw;line-height:1.4}
 .egg small{opacity:.75}
+/* v0.5.0 STREET — street-level drop, plain-language brief, GO/CAUTION/AVOID verdict */
+#cctvDock .sv-actions{padding-top:0}
+#cctvDock .sv-actions button.sv-go{border-color:var(--c);color:var(--c)}
+#cctvDock .sv-actions button.sv-none,#cctvDock .sv-actions button:disabled{opacity:.45;border-style:dashed;color:#8a9a92;cursor:not-allowed}
+#cctvDock .sv-note{padding:0 10px 6px;font-size:9px;line-height:1.35;color:#b8ffe0;opacity:.85}
+#cctvDock .sv-note.none{color:var(--y);opacity:1}
+#cctvDock .sv-brief{margin-top:6px;border-top:1px solid rgba(96,239,255,.25);padding-top:6px}
+.sv-verdict{display:inline-block;padding:2px 8px;margin:2px 0 4px;border:1px solid;font-size:10px;letter-spacing:.14em;font-weight:700}
+.sv-verdict.go{color:var(--g);border-color:var(--g);box-shadow:0 0 8px rgba(0,255,135,.3)}
+.sv-verdict.caution{color:var(--y);border-color:var(--y)}
+.sv-verdict.avoid{color:var(--p);border-color:var(--p);box-shadow:0 0 8px rgba(255,0,128,.3)}
+.sv-verdict.nov{color:#8a9a92;border-color:#8a9a92;border-style:dashed}
+.sv-reasons{margin:0 0 6px;padding-left:14px;font-size:9px;line-height:1.4}
+.sv-line{font-size:9px;line-height:1.4;margin:3px 0;overflow-wrap:anywhere}
+.sv-line .s{color:var(--c);letter-spacing:.06em}
+.sv-line .m{color:var(--y);border:1px solid var(--y);padding:0 3px;font-size:8px;margin-left:4px}
+.sv-line.na{opacity:.6}
+.sv-sum{font-size:10px;line-height:1.45;color:#e8fff4;margin:2px 0 4px}
+.sv-rule{font-size:8px;opacity:.6;margin-top:4px}
+#svView{position:fixed;inset:0;z-index:300;background:#000;display:none;opacity:0;transition:opacity .45s ease;color:#b8ffe0;font-family:inherit}
+#svView.open{display:block}
+#svView.in{opacity:1}
+#svView .sv-pano{position:absolute;inset:0;background:#000}
+#svView .sv-pano img.sv-flat{width:100%;height:100%;object-fit:contain;background:#000}
+#svView .sv-top{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(8px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 8px calc(10px + env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(0,0,0,.88),rgba(0,0,0,.55) 70%,transparent);display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#svView .sv-top>*{pointer-events:auto}
+#svView .sv-info{flex:1 1 auto;min-width:0;font-size:10px;line-height:1.45}
+#svView .sv-info .p{color:var(--c);letter-spacing:.12em;font-size:9px}
+#svView .sv-info .n{color:#fff;font-weight:700;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#svView .sv-chip{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border:1px solid var(--g);color:var(--g);font-size:9px;letter-spacing:.06em}
+#svView .sv-chip.stale{border-color:var(--y);color:var(--y)}
+#svView .sv-chip.flat{border-color:var(--p);color:var(--p)}
+#svView .sv-chip.c{border-color:var(--c);color:var(--c)}
+#svView .sv-btns{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+#svView .sv-btns button{min-width:64px;min-height:40px;padding:6px 10px;border:1px solid var(--c);background:rgba(7,7,10,.85);color:var(--c);font:inherit;font-size:10px;letter-spacing:.12em;cursor:pointer}
+#svView .sv-btns button.x{border-color:var(--p);color:var(--p)}
+#svView .sv-sheet{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;max-height:44vh;overflow-y:auto;background:rgba(7,7,10,.92);border:1px solid var(--c);padding:8px 10px;display:none;-webkit-overflow-scrolling:touch}
+#svView .sv-sheet.open{display:block}
+#svView .sv-sheet .h{color:var(--c);font-size:9px;letter-spacing:.14em;margin-bottom:4px}
+#svView .sv-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:11px;color:var(--y);max-width:80vw}
+@media(min-width:900px){#svView .sv-sheet{left:auto;width:420px;max-height:70vh;top:96px;bottom:auto}}
+@media(max-width:640px){
+  /* the STREET/BRIEF row adds ~50px: grow the dock by that much so the camera name + meta keep their v0.4.13 room */
+  #cctvDock{max-height:calc(32vh + 56px)}
+  #cctvDock .sv-actions{padding:0 10px 4px}
+  #cctvDock .sv-actions button{min-height:34px}
+  #cctvDock .sv-note{padding:0 10px 5px}
+}
 </style>
 </head>
 <body>
@@ -448,7 +496,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
     <circle cx="48" cy="20" r="2" fill="#ffcc00"/>
   </svg>
   <div class="boot-title">NEXUS EYE</div>
-  <div class="boot-sub">SPATIAL INTEL · v0.4.13 · FIELD OPS</div>
+  <div class="boot-sub">SPATIAL INTEL · v0.5.0 · FIELD OPS</div>
   <div class="boot-log" id="bootLog"></div>
   <div class="boot-bar"><i id="bootBar"></i></div>
   <button class="boot-skip pe" id="bootSkip" type="button">SKIP BOOT ▸</button>
@@ -463,7 +511,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
       <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#00ff87" stroke-width="1.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#60efff" stroke-width="1" opacity=".7"/><ellipse cx="32" cy="32" rx="28" ry="10" fill="none" stroke="#ff0080" stroke-width="1" opacity=".8"/><circle cx="32" cy="32" r="6" fill="#00ff87"/><circle cx="32" cy="32" r="2.5" fill="#07070a"/><circle cx="48" cy="20" r="2" fill="#ffcc00"/></svg>
       <div>
         <h1>NEXUS EYE</h1>
-        <div class="ver">v0.4.13 · OPERATOR // DOUBLEA · ANTMAN ASSIST</div>
+        <div class="ver">v0.5.0 · OPERATOR // DOUBLEA · ANTMAN ASSIST</div>
       </div>
     </div>
     <div class="badges">
@@ -676,7 +724,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
           <li>Netlify-ready · /api/air function · keyless local HTML</li>
           <li>Direct action · verify everything · no fluff</li>
         </ul>
-        <div class="contact">NEXUS EYE v0.4.13 · ORIGINAL</div>
+        <div class="contact">NEXUS EYE v0.5.0 · ORIGINAL</div>
       </div>
       <p style="margin-top:12px;opacity:.7;font-size:10px">Tip: open HIRE, zoom Earth, tap a CCTV marker, screenshot the HUD.</p>
     </div>
@@ -1037,7 +1085,7 @@ const bootEl=document.getElementById('boot');
 const bootLog=document.getElementById('bootLog');
 const bootBar=document.getElementById('bootBar');
 const lines=[
-  'NEXUS EYE KERNEL · v0.4.13',
+  'NEXUS EYE KERNEL · v0.5.0',
   'FEED · NOAA SWPC OVATION AURORA + Kp · STANDBY (rail AURORA or ?layers=…,aur)',
   'FEED · NASA FIRMS MODIS FIRE · STANDBY (rail FIRE or ?layers=…,fire)',
   'FEED · USGS VOLCANO WATCH · STANDBY (rail VOLC or ?layers=…,volc)',
@@ -2823,12 +2871,15 @@ function cctvRender(cam){
       '<div class="cframe"><img alt="" referrerpolicy="no-referrer"/><span class="cpill pub">…<\/span><\/div>'+
       '<div class="meta"><div class="src"><\/div><strong class="cn"><\/strong><br/><span class="cc"><\/span>'+
       '<br/><span class="cx" style="opacity:.65"><\/span><\/div>'+
-      '<div class="actions"><button type="button" id="cctvRefresh">REFRESH<\/button><button type="button" id="cctvPrev">PREV<\/button><button type="button" id="cctvNext">NEXT<\/button><button type="button" id="cctvClose2">CLOSE<\/button><\/div>';
+      '<div class="actions"><button type="button" id="cctvRefresh">REFRESH<\/button><button type="button" id="cctvPrev">PREV<\/button><button type="button" id="cctvNext">NEXT<\/button><button type="button" id="cctvClose2">CLOSE<\/button><\/div>'+
+      '<div class="actions sv-actions"><button type="button" id="cctvStreet" disabled>STREET<\/button><button type="button" id="cctvBrief">BRIEF<\/button><\/div><div class="sv-note"><\/div>';
     pill=cctvBody.querySelector('.cpill');
     document.getElementById('cctvRefresh').onclick=()=>cctvTick(cam,true);
     document.getElementById('cctvPrev').onclick=()=>cctvPrev();
     document.getElementById('cctvNext').onclick=()=>cctvNext();
     document.getElementById('cctvClose2').onclick=cctvClose;
+    document.getElementById('cctvStreet').onclick=()=>svDrop(cam);
+    document.getElementById('cctvBrief').onclick=()=>svCardBrief(cam);
   }
   const img=cctvBody.querySelector('.cframe img');
   /* R4 #4: decode the new frame off-screen and swap only when it is ready — the previous frame of this cam stays up meanwhile,
@@ -2880,6 +2931,7 @@ function openCctv(cam){
   if(cctvPrevCam&&cctvPrevCam!==cam&&!cctvSuppressHistory){cctvHistory.push(cctvPrevCam);if(cctvHistory.length>50)cctvHistory.shift();}
   cctvOpen=cam;cctvDock.classList.add('open');cctvBody.innerHTML='';
   cctvRender(cam);
+  svOnCamOpen(cam); /* v0.5.0 STREET coverage check (Google → Mapillary, 100 m) */
   cctvTick(cam,true);
   antmanSay(pick(ANTMAN.cctv));
   /* auto-refresh at the source cadence while the viewer is open (min 30s, max 5m; TxDOT 90s, past the proxy caches) */
@@ -2983,6 +3035,307 @@ function cctvSampler(){
   setInterval(()=>cctvSamplerTick(),5000);
   /* R4 #3: visibility listeners now live at load (cctvVisChanged) — repaint at once, never a pre-hide count on return */
 }
+/* ==== v0.5.0 STREET — drop to the street under a camera · Google Street View primary, Mapillary fallback ====
+   Honesty rules (bridge #92/#96/#99): imagery only from a real provider reply, nothing faked; the distance shown is always the
+   distance of the view actually on screen; the capture date is always shown, STALE for 2017 or older; flat Mapillary frames are
+   labeled "flat photo, not a 360 view"; with no imagery within 100 m STREET stays visible but greyed with "No street imagery here".
+   The viewer opens FULL-SCREEN after leaving the globe (Google terms: no Street View on the same screen as a non-Google map).
+   Keys: the build step (scripts/inject-env.mjs) swaps the placeholders below for Netlify env values. Nothing is committed. */
+const SV_GKEY='%%NX_GMAPS_WEB_KEY%%';
+const SV_MKEY='%%NX_MAPILLARY_TOKEN%%';
+const SV_MAX_M=100,SV_BBOX_HALF_M=120,SV_STALE_YEAR=2017,SV_CACHE_MS=10*60e3,SV_BRIEF_MS=5*60e3;
+function svKeyOk(k){return typeof k==='string'&&/^[A-Za-z0-9_\-|.]{20,200}$/.test(k);}
+const svCfg={google:svKeyOk(SV_GKEY),mapillary:svKeyOk(SV_MKEY)};
+const svProbeCache={},svBriefCache={};
+let svGoogleP=null,svGoogleAuthFail=false,svMlyP=null,svCur=null,svProbeTimer=null;
+function svBearing(lat1,lon1,lat2,lon2){const p1=lat1*DEG,p2=lat2*DEG,dl=(lon2-lon1)*DEG;
+  const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);return ((Math.atan2(y,x)/DEG)+360)%360;}
+function svMeters(lat1,lon1,lat2,lon2){return haversine(lat1,lon1,lat2,lon2)*1000;}
+function svBbox(lat,lon,halfM){const dLat=halfM/111195,dLon=halfM/(111195*Math.max(0.05,Math.cos(lat*DEG)));
+  return [lon-dLon,lat-dLat,lon+dLon,lat+dLat];}
+/* capture date → {label, year, stale}. Google gives "YYYY-MM"; Mapillary gives epoch ms. Never guessed. */
+function svDate(v){
+  if(typeof v==='string'&&/^\d{4}(-\d{2})?/.test(v)){const y=+v.slice(0,4);return {label:v.slice(0,7),year:y,stale:y<=SV_STALE_YEAR};}
+  if(Number.isFinite(+v)&&+v>0){const d=new Date(+v);if(!Number.isFinite(d.getTime()))return {label:'date unknown',year:NaN,stale:false};
+    const y=d.getUTCFullYear();return {label:y+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),year:y,stale:y<=SV_STALE_YEAR};}
+  return {label:'date unknown',year:NaN,stale:false};
+}
+function svDateHtml(dt){return 'captured '+esc(dt.label)+(dt.stale?' · <b style="color:var(--y)">STALE · '+SV_STALE_YEAR+' or older</b>':'');}
+/* ---- Google (Maps JS, loaded only when a probe or drop needs it) ---- */
+function svGoogleLoad(){
+  if(!svCfg.google||svGoogleAuthFail)return Promise.reject(new Error('google not configured'));
+  if(svGoogleP)return svGoogleP;
+  svGoogleP=new Promise((res,rej)=>{
+    const t=setTimeout(()=>rej(new Error('google load timeout')),15000);
+    window.gm_authFailure=()=>{svGoogleAuthFail=true;svGoogleP=null;setTicker('STREET · Google key refused · using Mapillary',8000);};
+    window.__nxSvGReady=()=>{clearTimeout(t);res(window.google.maps);};
+    const s=document.createElement('script');s.async=true;s.referrerPolicy='strict-origin-when-cross-origin';
+    s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(SV_GKEY)+'&v=weekly&loading=async&callback=__nxSvGReady';
+    s.onerror=()=>{clearTimeout(t);svGoogleP=null;rej(new Error('google script failed'));};
+    document.head.appendChild(s);
+  });
+  return svGoogleP;
+}
+async function svGoogleLib(){const gm=await svGoogleLoad();return gm.importLibrary?await gm.importLibrary('streetView'):gm;}
+async function svGoogleFind(cam){
+  const L=await svGoogleLib();const sv=new L.StreetViewService();
+  let r;
+  try{r=await sv.getPanorama({location:{lat:cam.lat,lng:cam.lon},radius:SV_MAX_M,preference:L.StreetViewPreference?L.StreetViewPreference.NEAREST:'nearest',sources:[L.StreetViewSource?L.StreetViewSource.OUTDOOR:'outdoor']});}
+  catch(e){const code=(e&&(e.code||e.status))||'';if(/ZERO_RESULTS|NOT_FOUND/i.test(String(code)+' '+String(e&&e.message)))return {miss:true};throw e;}
+  const d=r&&r.data;if(svGoogleAuthFail)throw new Error('google key refused');
+  if(!d||!d.location||!d.location.latLng)return {miss:true};
+  const ll=d.location.latLng,lat=typeof ll.lat==='function'?ll.lat():ll.lat,lon=typeof ll.lng==='function'?ll.lng():ll.lng;
+  const m=svMeters(cam.lat,cam.lon,lat,lon);if(!(m<=SV_MAX_M))return {miss:true};
+  return {provider:'google',id:d.location.pano,lat,lon,m,date:svDate(d.imageDate),pano:true,heading:svBearing(lat,lon,cam.lat,cam.lon)};
+}
+/* ---- Mapillary v4 images endpoint: bbox 120 m each way, ≥115 m (tight boxes miss real images, Gem #63), haversine filter client-side ---- */
+async function svMlyFind(cam){
+  if(!svCfg.mapillary)throw new Error('mapillary not configured');
+  const bb=svBbox(cam.lat,cam.lon,SV_BBOX_HALF_M).map(v=>v.toFixed(6)).join(',');
+  const u='https://graph.mapillary.com/images?fields=id,captured_at,is_pano,camera_type,computed_geometry,geometry,compass_angle,computed_compass_angle,thumb_2048_url&limit=500&bbox='+bb+'&access_token='+encodeURIComponent(SV_MKEY);
+  const ac=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),15000);
+  let res;try{res=await fetch(u,{cache:'no-store',signal:ac?ac.signal:undefined,referrerPolicy:'no-referrer'});}finally{clearTimeout(to);}
+  if(!res.ok)throw new Error('mapillary HTTP '+res.status);
+  const j=await res.json();if(!j||!Array.isArray(j.data))throw new Error('mapillary bad shape');
+  const hits=[];
+  j.data.forEach(im=>{const g=(im.computed_geometry&&im.computed_geometry.coordinates)||(im.geometry&&im.geometry.coordinates);
+    if(!im||!im.id||!Array.isArray(g)||!Number.isFinite(+g[0])||!Number.isFinite(+g[1]))return;
+    const lat=+g[1],lon=+g[0],m=svMeters(cam.lat,cam.lon,lat,lon);if(!(m<=SV_MAX_M))return;
+    const pano=im.is_pano===true||im.camera_type==='spherical'||im.camera_type==='equirectangular';
+    const ca=Number.isFinite(+im.computed_compass_angle)?+im.computed_compass_angle:(Number.isFinite(+im.compass_angle)?+im.compass_angle:NaN);
+    hits.push({provider:'mapillary',id:String(im.id),lat,lon,m,date:svDate(im.captured_at),pano,compass:ca,thumb:im.thumb_2048_url||'',heading:svBearing(lat,lon,cam.lat,cam.lon)});});
+  if(!hits.length)return {miss:true,scanned:j.data.length};
+  hits.sort((a,b)=>a.m-b.m);
+  return hits[0]; /* nearest real image, pano or flat — the flat label is shown when it is flat */
+}
+/* probe: Google first, Mapillary on a Google miss (or Google failure). Returns {state:'hit'|'none'|'unconfigured'|'error', ...} */
+function svProbe(cam,force){
+  const c=svProbeCache[cam.id];if(!force&&c&&(c.p||Date.now()-c.at<SV_CACHE_MS))return c.p||Promise.resolve(c.r);
+  const checked=[],notes=[];
+  const p=(async()=>{
+    let hit=null,errs=0;
+    if(svCfg.google&&!svGoogleAuthFail){checked.push('Google');
+      try{const g=await svGoogleFind(cam);if(!g.miss)hit=g;}catch(e){errs++;notes.push('Google check failed');}}
+    else notes.push(svGoogleAuthFail?'Google key refused':'Google not configured on this build');
+    if(!hit&&svCfg.mapillary){checked.push('Mapillary');
+      try{const m=await svMlyFind(cam);if(!m.miss)hit=m;}catch(e){errs++;notes.push('Mapillary check failed');}}
+    else if(!hit)notes.push('Mapillary not configured on this build');
+    let r;
+    if(hit)r={state:'hit',hit,checked,notes};
+    else if(!checked.length)r={state:'unconfigured',checked,notes};
+    else if(errs>=checked.length)r={state:'error',checked,notes};
+    else r={state:'none',checked,notes};
+    svProbeCache[cam.id]={at:Date.now(),r};return r;
+  })();
+  svProbeCache[cam.id]={at:Date.now(),p};
+  return p;
+}
+function svProviderName(h){return h.provider==='google'?'GOOGLE STREET VIEW':'MAPILLARY';}
+function svBtnPaint(cam,r){
+  if(cctvOpen!==cam)return;
+  const b=document.getElementById('cctvStreet'),n=cctvBody.querySelector('.sv-note');if(!b||!n)return;
+  b.classList.remove('sv-none','sv-go');b.disabled=false;n.classList.remove('none');
+  if(!r){b.textContent='STREET · CHECKING…';b.disabled=true;n.textContent='Looking for street imagery within '+SV_MAX_M+' m…';return;}
+  if(r.state==='hit'){const h=r.hit;b.classList.add('sv-go');b.textContent='STREET ▸ '+Math.round(h.m)+' m';
+    n.innerHTML=esc(svProviderName(h))+' · '+Math.round(h.m)+' m from camera · '+svDateHtml(h.date)+(h.pano?' · 360°':' · flat photo, not a 360 view');return;}
+  if(r.state==='none'){b.classList.add('sv-none');b.disabled=true;b.textContent='STREET';n.classList.add('none');
+    n.textContent='No street imagery here · '+r.checked.join(' + ')+' checked within '+SV_MAX_M+' m'+(r.notes.length?' · '+r.notes.join(' · '):'');return;}
+  if(r.state==='unconfigured'){b.classList.add('sv-none');b.disabled=true;b.textContent='STREET';n.classList.add('none');
+    n.textContent='Street imagery not configured on this build (no provider key) · not a coverage result';return;}
+  b.textContent='STREET · RETRY';n.classList.add('none');n.textContent='Street check failed ('+r.notes.join(' · ')+') · tap to retry · nothing faked';
+}
+function svOnCamOpen(cam){
+  clearTimeout(svProbeTimer);svBtnPaint(cam,null);
+  const c=svProbeCache[cam.id];if(c&&c.r&&Date.now()-c.at<SV_CACHE_MS){svBtnPaint(cam,c.r);return;}
+  svProbeTimer=setTimeout(()=>{if(cctvOpen!==cam)return;svProbe(cam).then(r=>svBtnPaint(cam,r),()=>svBtnPaint(cam,{state:'error',checked:[],notes:['unexpected error']}));},450);
+}
+/* ---- full-screen viewer ---- */
+function svEl(){let el=document.getElementById('svView');if(el)return el;
+  el=document.createElement('div');el.id='svView';el.setAttribute('role','dialog');el.setAttribute('aria-label','Street-level view');
+  el.innerHTML='<div class="sv-pano"></div><div class="sv-top"><div class="sv-info"><div class="p"></div><div class="n"></div><div class="chips"></div></div>'+
+    '<div class="sv-btns"><button type="button" class="x" data-a="close" aria-label="Close street view">✕ GLOBE</button><button type="button" data-a="brief">BRIEF</button></div></div>'+
+    '<div class="sv-sheet" aria-live="polite"></div>';
+  document.body.appendChild(el);
+  el.querySelector('[data-a=close]').onclick=()=>svClose();
+  el.querySelector('[data-a=brief]').onclick=()=>{const s=el.querySelector('.sv-sheet');s.classList.toggle('open');if(s.classList.contains('open')&&svCur)svBriefRender(svCur.cam,s);};
+  return el;}
+/* the header always describes the view on screen: provider, distance from the camera, capture date, 360 or flat */
+function svHeader(view){
+  const el=svEl(),cam=svCur&&svCur.cam;if(!cam)return;
+  el.querySelector('.p').textContent=svProviderName(view)+' · NEAREST VIEW AIMED AT CAMERA';
+  el.querySelector('.n').textContent=cam.name+(cam.city?' · '+cam.city:'');
+  const chips=[];
+  chips.push('<span class="sv-chip c">'+Math.round(view.m)+' m from camera</span>');
+  chips.push('<span class="sv-chip'+(view.date.stale?' stale':'')+'">'+svDateHtml(view.date).replace(/<[^>]+>/g,'')+'</span>');
+  chips.push(view.pano?'<span class="sv-chip">360° · drag to look · tap arrows to hop</span>':'<span class="sv-chip flat">flat photo, not a 360 view</span>');
+  if(!view.pano&&Number.isFinite(view.compass)){let d=((view.heading-view.compass+540)%360)-180;chips.push('<span class="sv-chip c">'+(Math.abs(d)<5?'camera is straight ahead in this frame':'camera is '+Math.abs(Math.round(d))+'° '+(d<0?'left':'right')+' of this frame')+'</span>');}
+  if(view.provider==='mapillary')chips.push('<span class="sv-chip c">© Mapillary contributors · CC BY-SA</span>');
+  el.querySelector('.chips').innerHTML=chips.join('');
+  window.__nexusStreet.view=Object.assign({},view,{date:view.date.label,stale:view.date.stale});
+}
+async function svDrop(cam){
+  if(!cam)return;
+  let r=svProbeCache[cam.id]&&svProbeCache[cam.id].r;
+  if(!r||r.state==='error'){svBtnPaint(cam,null);r=await svProbe(cam,true);svBtnPaint(cam,r);}
+  if(r.state!=='hit'){setTicker('STREET · '+(r.state==='none'?'No street imagery here':'street imagery unavailable'),6000);return;}
+  const hit=r.hit;svCur={cam,hit,obj:null,act:1};
+  /* act 1: fly down to the camera on the globe */
+  aimAt(cam.lat,cam.lon,1.85,false);setTicker('STREET · dropping to '+cam.name,4000);
+  await new Promise(res=>setTimeout(res,document.hidden?0:900));
+  if(!svCur||svCur.cam!==cam)return;
+  /* act 2: leave the globe, fade the full-screen viewer in */
+  const el=svEl();el.querySelector('.sv-sheet').classList.remove('open');el.querySelector('.sv-pano').innerHTML='';
+  el.classList.add('open');void el.offsetWidth;el.classList.add('in');svCur.act=2;
+  canvas.style.visibility='hidden';document.documentElement.classList.add('sv-on');
+  svHeader(hit);
+  try{if(hit.provider==='google')await svOpenGoogle(el,cam,hit);else await svOpenMly(el,cam,hit);}
+  catch(e){el.querySelector('.sv-pano').innerHTML='<div class="sv-msg">Street viewer failed to load · '+esc(e&&e.message||'error')+'<br/>nothing faked · ✕ GLOBE to return</div>';}
+}
+async function svOpenGoogle(el,cam,hit){
+  const L=await svGoogleLib();const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';el.querySelector('.sv-pano').appendChild(box);
+  const pano=new L.StreetViewPanorama(box,{pano:hit.id,pov:{heading:hit.heading,pitch:0},zoom:0,addressControl:false,fullscreenControl:false,motionTracking:false,motionTrackingControl:false,linksControl:true,clickToGo:true,showRoadLabels:false,enableCloseButton:false});
+  svCur.obj=pano;const sv=new L.StreetViewService();
+  /* every hop re-reads the new panorama's own position + date, so the header never shows a stale distance */
+  pano.addListener('pano_changed',async()=>{const id=pano.getPano();if(!svCur||svCur.obj!==pano||!id||id===svCur.viewId)return;svCur.viewId=id;
+    try{const r=await sv.getPanorama({pano:id});const d=r&&r.data;if(!d||!d.location)return;const ll=d.location.latLng,lat=typeof ll.lat==='function'?ll.lat():ll.lat,lon=typeof ll.lng==='function'?ll.lng():ll.lng;
+      if(svCur&&svCur.obj===pano&&pano.getPano()===id)svHeader({provider:'google',id,lat,lon,m:svMeters(cam.lat,cam.lon,lat,lon),date:svDate(d.imageDate),pano:true,heading:svBearing(lat,lon,cam.lat,cam.lon)});}catch(e){}});
+}
+function svMlyLib(){if(window.mapillary&&window.mapillary.Viewer)return Promise.resolve(window.mapillary);if(svMlyP)return svMlyP;
+  svMlyP=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='lib/mapillary-4.1.2.css';document.head.appendChild(l);
+    const s=document.createElement('script');s.src='lib/mapillary-4.1.2.min.js';s.onload=()=>window.mapillary&&window.mapillary.Viewer?res(window.mapillary):rej(new Error('mapillary viewer missing'));
+    s.onerror=()=>{svMlyP=null;rej(new Error('mapillary viewer failed to load'));};document.head.appendChild(s);});return svMlyP;}
+function svMlyStatic(el,hit,why){
+  el.querySelector('.sv-pano').innerHTML=hit.thumb?'<img class="sv-flat" alt="Mapillary photo" referrerpolicy="no-referrer"/>':'<div class="sv-msg">Mapillary viewer unavailable · '+esc(why||'')+'</div>';
+  const i=el.querySelector('img.sv-flat');if(i)i.src=hit.thumb;
+}
+async function svOpenMly(el,cam,hit){
+  let M;try{M=await svMlyLib();}catch(e){svMlyStatic(el,hit,e.message);return;}
+  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0';el.querySelector('.sv-pano').appendChild(box);
+  let v;try{v=new M.Viewer({accessToken:SV_MKEY,container:box,imageId:hit.id,component:{cover:false}});}catch(e){box.remove();svMlyStatic(el,hit,'no WebGL');return;}
+  svCur.obj=v;
+  /* aim a 360 at the camera: basic x 0.5 is the image's compass direction */
+  const aim=im=>{try{const ca=Number.isFinite(+im.computedCompassAngle)?+im.computedCompassAngle:+im.compassAngle;const ll=im.lngLat||{};
+      const h=svBearing(ll.lat,ll.lng,cam.lat,cam.lon);if(im.cameraType==='spherical'&&Number.isFinite(ca))v.setCenter([(((h-ca)/360+0.5)%1+1)%1,0.5]);}catch(e){}};
+  v.on('image',ev=>{const im=ev&&ev.image;if(!im||!svCur||svCur.obj!==v)return;const ll=im.lngLat||{};if(!Number.isFinite(ll.lat)||!Number.isFinite(ll.lng))return;
+    const pano=im.cameraType==='spherical'||im.cameraType==='equirectangular';const ca=Number.isFinite(+im.computedCompassAngle)?+im.computedCompassAngle:+im.compassAngle;
+    svHeader({provider:'mapillary',id:String(im.id),lat:ll.lat,lon:ll.lng,m:svMeters(cam.lat,cam.lon,ll.lat,ll.lng),date:svDate(im.capturedAt),pano,compass:ca,heading:svBearing(ll.lat,ll.lng,cam.lat,cam.lon)});
+    if(pano&&String(im.id)===hit.id)aim(im);});
+}
+function svClose(){
+  const el=document.getElementById('svView');if(!el||!svCur&&!el.classList.contains('open'))return;
+  const cur=svCur;svCur=null;
+  try{if(cur&&cur.obj){if(cur.obj.remove)cur.obj.remove();else if(cur.obj.setVisible)cur.obj.setVisible(false);}}catch(e){}
+  el.classList.remove('in');canvas.style.visibility='';document.documentElement.classList.remove('sv-on');
+  setTimeout(()=>{if(!svCur){el.classList.remove('open');el.querySelector('.sv-pano').innerHTML='';}},document.hidden?0:460);
+  window.__nexusStreet.view=null;
+}
+addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Esc')&&svCur){e.stopImmediatePropagation();e.preventDefault();svClose();}},{capture:true});
+
+/* ==== feature 2+3: "what am I looking at?" brief + GO / CAUTION / AVOID ====
+   One line per feed: source, timestamp, plain text. Only feeds Eye already uses, no new key. A feed that is not loaded or not
+   reachable says "not available" — never filled in. Weather is a numerical MODEL (Open-Meteo) and is labeled MODEL.
+   The verdict is rule-based (not a model) and lists every reason it used. */
+const SV_WMO={0:'clear',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'freezing fog',51:'light drizzle',53:'drizzle',55:'heavy drizzle',56:'freezing drizzle',57:'heavy freezing drizzle',61:'light rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'heavy freezing rain',71:'light snow',73:'snow',75:'heavy snow',77:'snow grains',80:'rain showers',81:'heavy showers',82:'violent showers',85:'snow showers',86:'heavy snow showers',95:'thunderstorm',96:'thunderstorm with hail',99:'thunderstorm with heavy hail'};
+function svCT(t){try{return new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' CT';}catch(e){return new Date(t).toISOString().slice(0,16)+' UTC';}}
+async function svFetchJSON(u,ms,hdr){const ac=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),ms||12000);
+  try{const r=await fetch(u,{cache:'no-store',headers:hdr||{Accept:'application/json'},signal:ac?ac.signal:undefined});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(to);}}
+/* pure verdict from real inputs — exported for the self-test */
+function svVerdict(inp){
+  const avoid=[],caution=[],used=[],missing=[];
+  if(inp.nws){used.push('NWS');inp.nws.forEach(a=>{const sev=a.severity||'Unknown';(sev==='Extreme'||sev==='Severe'?avoid:caution).push('NWS '+a.event+' ('+sev+') in effect here');});}
+  else if(inp.nwsNA)missing.push('NWS alerts');
+  if(inp.wx){used.push('weather model');const w=inp.wx,c=w.code;
+    if([95,96,99].includes(c))caution.push('thunderstorm in the weather model');
+    if([56,57,66,67].includes(c))caution.push('freezing rain or drizzle in the weather model');
+    if([65,75,82,86].includes(c))caution.push(SV_WMO[c]+' in the weather model');
+    if([45,48].includes(c))caution.push('fog in the weather model');
+    if(Number.isFinite(w.gust)&&w.gust>=40)caution.push('gusts '+Math.round(w.gust)+' mph (model)');
+    if(Number.isFinite(w.vis)&&w.vis<1000)caution.push('visibility '+Math.round(w.vis)+' m (model)');}
+  else missing.push('weather');
+  if(inp.fire){used.push('FIRMS');if(inp.fire.near){const k=inp.fire.near.km;(k<=2?avoid:k<=25?caution:[]).push('satellite fire hotspot '+k.toFixed(1)+' km away');}}
+  else missing.push('fire hotspots');
+  if(inp.quake){used.push('USGS');if(inp.quake.near&&inp.quake.near.mag>=4.5&&inp.quake.near.km<=100)caution.push('M'+inp.quake.near.mag.toFixed(1)+' quake '+Math.round(inp.quake.near.km)+' km away in the last day');}
+  else missing.push('earthquakes');
+  const core=!!(inp.nws||inp.wx);
+  let v=avoid.length?'AVOID':caution.length?'CAUTION':core?'GO':'NO VERDICT';
+  const reasons=v==='AVOID'?avoid.concat(caution):v==='CAUTION'?caution:v==='GO'?['no alert, hazard or rough weather found in '+used.join(', ')]:['not enough live inputs (needs NWS alerts or weather)'];
+  return {v,reasons,used,missing};
+}
+async function svBriefBuild(cam,force){
+  const c=svBriefCache[cam.id];if(!force&&c&&(c.p||Date.now()-c.at<SV_BRIEF_MS))return c.p||c.r;
+  const p=(async()=>{
+    const lines=[],inp={},now=Date.now();
+    /* 1. the camera itself */
+    const S=cctvStatus(cam),st=cctvState[cam.id]||{};
+    lines.push({src:esc(cam.owner)+' CCTV',t:st.okAt?svCT(st.okAt):'—',txt:'Official public traffic camera "'+esc(cam.name)+'"'+(cam.city?' in '+esc(cam.city):'')+'. Frame status: '+esc(S.s)+(S.s==='LIVE'?' (refreshed still, not video).':'.')});
+    /* 2. street imagery */
+    const pr=svProbeCache[cam.id]&&svProbeCache[cam.id].r;
+    if(pr&&pr.state==='hit'){const h=pr.hit;lines.push({src:svProviderName(h),t:'captured '+esc(h.date.label),txt:'Nearest street photo '+Math.round(h.m)+' m from the camera'+(h.pano?', 360°':', flat photo, not a 360 view')+(h.date.stale?'. STALE — '+SV_STALE_YEAR+' or older; the street may look different now.':'.')});}
+    else if(pr&&pr.state==='none')lines.push({src:'STREET',t:svCT(svProbeCache[cam.id].at),txt:'No street imagery here ('+pr.checked.join(' + ')+' within '+SV_MAX_M+' m).'});
+    else lines.push({src:'STREET',t:'—',txt:'not available',na:true});
+    /* 3. NWS alerts for this exact point (keyless, api.weather.gov — US only) */
+    if(cam.region==='TX'||cam.region==='US'){
+      try{const j=await svFetchJSON('https://api.weather.gov/alerts/active?status=actual&point='+cam.lat.toFixed(4)+','+cam.lon.toFixed(4),12000,{Accept:'application/geo+json'});
+        if(!j||!Array.isArray(j.features))throw new Error('bad shape');
+        const act=j.features.map(f=>f&&f.properties).filter(p=>p&&typeof p.event==='string'&&alertInEffect(p,now));inp.nws=act.map(p=>({event:p.event,severity:p.severity}));
+        lines.push({src:'NWS',t:svCT(j.updated?Date.parse(j.updated):now),txt:act.length?act.length+' alert'+(act.length>1?'s':'')+' in effect at this spot: '+act.map(p=>esc(p.event)+' ('+esc(p.severity||'Unknown')+')').join('; ')+'.':'No NWS alerts in effect at this spot.'});}
+      catch(e){inp.nwsNA=true;lines.push({src:'NWS',t:'—',txt:'not available (alerts request failed)',na:true});}
+    }else{lines.push({src:'NWS',t:'—',txt:'not available (NWS covers the US only)',na:true});}
+    /* 4. weather MODEL at the point (Open-Meteo, keyless — same provider as the WX layer) */
+    try{const j=await svFetchJSON('https://api.open-meteo.com/v1/forecast?latitude='+cam.lat.toFixed(4)+'&longitude='+cam.lon.toFixed(4)+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,visibility&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT');
+      const cu=j&&j.current;if(!cu||!Number.isFinite(+cu.temperature_2m))throw new Error('bad shape');
+      inp.wx={temp:+cu.temperature_2m,code:+cu.weather_code,wind:+cu.wind_speed_10m,gust:+cu.wind_gusts_10m,vis:cu.visibility==null?NaN:+cu.visibility};
+      const tt=Date.parse(String(cu.time||'')+(/Z$|[+-]\d\d:?\d\d$/.test(String(cu.time||''))?'':'Z'));
+      lines.push({src:'OPEN-METEO',model:true,t:Number.isFinite(tt)?svCT(tt):'—',txt:Math.round(inp.wx.temp)+'°F, '+(SV_WMO[inp.wx.code]||'weather code '+inp.wx.code)+(Number.isFinite(inp.wx.wind)?', wind '+Math.round(inp.wx.wind)+' mph':'')+(Number.isFinite(inp.wx.gust)?', gusts '+Math.round(inp.wx.gust)+' mph':'')+(Number.isFinite(inp.wx.vis)?', visibility '+(inp.wx.vis>=1609?(inp.wx.vis/1609).toFixed(1)+' mi':Math.round(inp.wx.vis)+' m'):'')+'.'});}
+    catch(e){lines.push({src:'OPEN-METEO',model:true,t:'—',txt:'not available (weather request failed)',na:true});}
+    /* 5. FIRMS hotspots already loaded by the FIRE layer */
+    if(fresh.fire&&fresh.fire.okAt&&Array.isArray(fireS.list)){let best=null;fireS.list.forEach(f=>{const k=haversine(cam.lat,cam.lon,f.lat,f.lon);if(k<=50&&(!best||k<best.km))best={km:k,f};});
+      inp.fire={near:best};lines.push({src:'NASA FIRMS',t:'pulled '+svCT(fresh.fire.okAt),txt:best?'Satellite fire hotspot '+best.km.toFixed(1)+' km away (detected '+esc(best.f.date)+' '+esc(best.f.time)+' UTC).':'No satellite fire hotspot within 50 km.'});}
+    else lines.push({src:'NASA FIRMS',t:'—',txt:'not available (FIRE layer not loaded — turn on FIRE to include it)',na:true});
+    /* 6. USGS quakes already loaded by the QUAKE layer (M2.5+, past day) */
+    if(fresh.quake&&fresh.quake.okAt){let best=null;quakeData.forEach(q=>{const k=haversine(cam.lat,cam.lon,q.lat,q.lon);if(k<=300&&(!best||q.mag>best.mag||(q.mag===best.mag&&k<best.km)))best={km:k,mag:q.mag,t:q.props&&q.props.time};});
+      inp.quake={near:best};lines.push({src:'USGS',t:'pulled '+svCT(fresh.quake.okAt),txt:best?'Strongest quake within 300 km in the past day: M'+best.mag.toFixed(1)+', '+Math.round(best.km)+' km away'+(best.t?' ('+svCT(best.t)+')':'')+'.':'No M2.5+ quake within 300 km in the past day.'});}
+    else lines.push({src:'USGS',t:'—',txt:'not available (QUAKE feed not loaded)',na:true});
+    const verdict=svVerdict(inp);
+    const r={at:Date.now(),lines,verdict,inp};svBriefCache[cam.id]={at:Date.now(),r};return r;
+  })();
+  svBriefCache[cam.id]={at:Date.now(),p};
+  p.catch(()=>{delete svBriefCache[cam.id];});
+  return p;
+}
+function svBriefHtml(cam,b){
+  const v=b.verdict,cls={GO:'go',CAUTION:'caution',AVOID:'avoid'}[v.v]||'nov';
+  return '<div class="sv-sum">You are looking at '+esc(cam.name)+(cam.city?', '+esc(cam.city):'')+' — a public '+esc(cam.owner)+' traffic camera.</div>'+
+    '<div><span class="sv-verdict '+cls+'">'+v.v+'</span></div><ul class="sv-reasons">'+v.reasons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    b.lines.map(l=>'<div class="sv-line'+(l.na?' na':'')+'"><span class="s">'+l.src+' · '+l.t+'</span>'+(l.model?'<span class="m">MODEL</span>':'')+'<br/>'+l.txt+'</div>').join('')+
+    '<div class="sv-rule">Verdict is rule-based from the feeds above, not a model. Missing: '+(v.missing.length?esc(v.missing.join(', ')):'none')+'. Built '+svCT(b.at)+'.</div>';
+}
+async function svBriefRender(cam,box){
+  box.innerHTML='<div class="h">WHAT AM I LOOKING AT?</div><div class="sv-line">Building brief from live feeds…</div>';
+  try{const b=await svBriefBuild(cam);if(box.isConnected)box.innerHTML='<div class="h">WHAT AM I LOOKING AT?</div>'+svBriefHtml(cam,b);}
+  catch(e){if(box.isConnected)box.innerHTML='<div class="h">WHAT AM I LOOKING AT?</div><div class="sv-line na">Brief failed to build · nothing faked</div>';}
+}
+function svCardBrief(cam){
+  if(cctvOpen!==cam)return;const meta=cctvBody.querySelector('.meta');if(!meta)return;
+  let box=meta.querySelector('.sv-brief');if(box){box.remove();return;}
+  box=document.createElement('div');box.className='sv-brief';meta.appendChild(box);svBriefRender(cam,box).then(()=>{if(box.isConnected)box.scrollIntoView({block:'nearest'});});
+}
+function svSelfTest(){
+  const out=[],ok=(n,c)=>out.push({n,pass:!!c});
+  const bb=svBbox(30.27,-97.74,SV_BBOX_HALF_M);ok('bbox ≥115 m each way',svMeters(30.27,bb[0],30.27,-97.74)>=115&&svMeters(bb[1],-97.74,30.27,-97.74)>=115);
+  ok('bbox under Mapillary 0.01° limit',(bb[2]-bb[0])<0.01&&(bb[3]-bb[1])<0.01);
+  ok('stale 2017',svDate('2017-11').stale&&!svDate('2018-01').stale&&svDate(Date.UTC(2016,4,1)).stale);
+  ok('date unknown never guessed',svDate(undefined).label==='date unknown');
+  ok('bearing north',Math.abs(svBearing(30,-97,30.001,-97))<0.5);
+  ok('verdict AVOID on severe NWS',svVerdict({nws:[{event:'Tornado Warning',severity:'Extreme'}],wx:{code:0}}).v==='AVOID');
+  ok('verdict CAUTION on thunderstorm',svVerdict({nws:[],wx:{code:95}}).v==='CAUTION');
+  ok('verdict GO when clear',svVerdict({nws:[],wx:{code:1,gust:10,vis:20000},fire:{near:null},quake:{near:null}}).v==='GO');
+  ok('NO VERDICT without inputs',svVerdict({}).v==='NO VERDICT');
+  ok('unreplaced placeholder = not configured',!svKeyOk('%'+'%NX_X%'+'%')&&!svKeyOk('')&&!svKeyOk(undefined));
+  return {pass:out.filter(x=>x.pass).length,total:out.length,out};
+}
+window.__nexusStreet={cfg:svCfg,probe:id=>svProbe(cctvById[id],true),drop:id=>svDrop(cctvById[id]||cctvOpen),close:svClose,brief:id=>svBriefBuild(cctvById[id]||cctvOpen,true),
+  verdict:svVerdict,selfTest:svSelfTest,cache:svProbeCache,isOpen:()=>!!svCur,act:()=>svCur?svCur.act:0,view:null};
 window.__nexusCctv={cams:CCTV_CAMS,src:CCTV_SRC,state:cctvState,status:cctvStatus,open:id=>openCctv(cctvById[id]||CCTV_CAMS[id]),
   tick:()=>cctvOpen&&cctvTick(cctvOpen,true),close:cctvClose,filter:f=>cctvApplyFilter(f),verified:cctvVerifiedLive,counts:CCTV_COUNTS,
   current:()=>cctvOpen&&cctvOpen.id,getFilter:()=>cctvFilter,
