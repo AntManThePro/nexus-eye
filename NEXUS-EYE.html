@@ -1150,6 +1150,7 @@ setTimeout(pushBoot,280);
 /* ---- Three scene ---- */
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+canvas.addEventListener('webglcontextlost',()=>console.warn('[SV-DIAG] webglcontextlost'));canvas.addEventListener('webglcontextrestored',()=>console.warn('[SV-DIAG] webglcontextrestored')); /* SV-DIAG diagnostic only */
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.setClearColor(COL.void);
@@ -3186,7 +3187,7 @@ async function svDrop(cam){
   /* act 2: leave the globe, fade the full-screen viewer in */
   const el=svEl();el.querySelector('.sv-sheet').classList.remove('open');el.querySelector('.sv-pano').innerHTML='';
   el.classList.add('open');void el.offsetWidth;el.classList.add('in');svCur.act=2;
-  canvas.style.visibility='hidden';document.documentElement.classList.add('sv-on');
+  console.log('[SV-DIAG] svDrop: globe canvas left visible behind full-screen viewer (Stage A)'); /* SV-DIAG */
   svHeader(hit);
   try{if(hit.provider==='google')await svOpenGoogle(el,cam,hit);else await svOpenMly(el,cam,hit);}
   catch(e){el.querySelector('.sv-pano').innerHTML='<div class="sv-msg">Street viewer failed to load · '+esc(e&&e.message||'error')+'<br/>nothing faked · ✕ GLOBE to return</div>';}
@@ -3225,7 +3226,7 @@ function svClose(){
   const el=document.getElementById('svView');if(!el||!svCur&&!el.classList.contains('open'))return;
   const cur=svCur;svCur=null;
   try{if(cur&&cur.obj){if(cur.obj.remove)cur.obj.remove();else if(cur.obj.setVisible)cur.obj.setVisible(false);}}catch(e){}
-  el.classList.remove('in');canvas.style.visibility='';document.documentElement.classList.remove('sv-on');
+  el.classList.remove('in');console.log('[SV-DIAG] svClose: isContextLost=',renderer.getContext().isContextLost()); /* SV-DIAG */
   setTimeout(()=>{if(!svCur){el.classList.remove('open');el.querySelector('.sv-pano').innerHTML='';}},document.hidden?0:460);
   window.__nexusStreet.view=null;
 }
