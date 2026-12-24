@@ -3041,7 +3041,7 @@ function cctvSampler(){
    labeled "flat photo, not a 360 view"; with no imagery within 100 m STREET stays visible but greyed with "No street imagery here".
    The viewer opens FULL-SCREEN after leaving the globe (Google terms: no Street View on the same screen as a non-Google map).
    Keys: the build step (scripts/inject-env.mjs) swaps the placeholders below for Netlify env values. Nothing is committed. */
-const SV_GKEY='AIzaSyDNtWXPMTGrVzsUCaOuYuBng_QMXA74lhY';
+const SV_GKEY='%%NX_GMAPS_WEB_KEY%%';
 const SV_MKEY='%%NX_MAPILLARY_TOKEN%%';
 const SV_MAX_M=100,SV_BBOX_HALF_M=120,SV_STALE_YEAR=2017,SV_CACHE_MS=10*60e3,SV_BRIEF_MS=5*60e3;
 function svKeyOk(k){return typeof k==='string'&&/^[A-Za-z0-9_\-|.]{20,200}$/.test(k);}
