@@ -3041,7 +3041,7 @@ function cctvSampler(){
    labeled "flat photo, not a 360 view"; with no imagery within 100 m STREET stays visible but greyed with "No street imagery here".
    The viewer opens FULL-SCREEN after leaving the globe (Google terms: no Street View on the same screen as a non-Google map).
    Keys: the build step (scripts/inject-env.mjs) swaps the placeholders below for Netlify env values. Nothing is committed. */
-const SV_GKEY='%%NX_GMAPS_WEB_KEY%%';
+const SV_GKEY='AIzaSyDNtWXPMTGrVzsUCaOuYuBng_QMXA74lhY';
 const SV_MKEY='%%NX_MAPILLARY_TOKEN%%';
 const SV_MAX_M=100,SV_BBOX_HALF_M=120,SV_STALE_YEAR=2017,SV_CACHE_MS=10*60e3,SV_BRIEF_MS=5*60e3;
 function svKeyOk(k){return typeof k==='string'&&/^[A-Za-z0-9_\-|.]{20,200}$/.test(k);}
@@ -5541,5 +5541,26 @@ setInterval(()=>{if(bootDone)loadQuakes();},5*60*1000);
 })();
 </script>
 <div class="egg">The globe is round. DoubleA checked. Twice. <small>Fine print: no flat-earthers were consulted, the cameras are real public feeds, and if the globe keeps spinning after you let go — that's inertia, not a conspiracy. Not perfect, just real.</small></div>
-</body>
+<div id="incidentPanel" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(5,10,18,.94);border:1px solid #00ff87;border-radius:10px;padding:12px;width:min(320px,calc(100vw - 24px));color:#e8f8ee;font:13px system-ui">
+<b style="color:#00ff87">INCIDENT PACKET</b>
+<input id="incTitle" placeholder="Incident title" style="width:100%;margin:8px 0 4px;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234">
+<input id="incWhere" placeholder="Location / zone" style="width:100%;margin:4px 0;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234">
+<select id="incSev" style="width:100%;margin:4px 0;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234"><option>Monitor</option><option>Elevated</option><option>High</option><option>Critical</option></select>
+<textarea id="incNotes" rows="3" placeholder="What you see, what changed, action taken" style="width:100%;margin:4px 0;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234"></textarea>
+<button id="incCopy" style="background:#00ff87;color:#02120a;border:0;border-radius:6px;padding:9px 12px;font-weight:700;margin:6px 6px 0 0">COPY PACKET</button>
+<button id="incDl" style="background:transparent;color:#00ff87;border:1px solid #00ff87;border-radius:6px;padding:9px 12px;margin-top:6px">DOWNLOAD .MD</button>
+<div id="incOut" style="color:#9fb8aa;margin-top:8px;line-height:1.5"></div></div>
+<script>
+function incText(){const hud=[...document.querySelectorAll('#hud button')].filter(b=>b.className.includes('on')||b.getAttribute('aria-pressed')==='true').map(b=>b.textContent.trim());
+ return ['NEXUS EYE INCIDENT PACKET — '+new Date().toLocaleString(),
+ 'Title: '+(document.getElementById('incTitle').value||'untitled'),
+ 'Location/zone: '+(document.getElementById('incWhere').value||'not entered'),
+ 'Severity: '+document.getElementById('incSev').value,
+ 'Active layers: '+(hud.join(', ')||'none marked active'),
+ 'Source: NEXUS EYE live view (public feeds; verify before acting)','',
+ 'Notes:',document.getElementById('incNotes').value||'—'].join('\n');}
+document.getElementById('incCopy').onclick=async()=>{try{await navigator.clipboard.writeText(incText());document.getElementById('incOut').textContent='Packet copied '+new Date().toLocaleTimeString();}catch(e){prompt('Copy packet:',incText());}};
+document.getElementById('incDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([incText()],{type:'text/markdown'}));a.download='eye-incident-'+Date.now()+'.md';a.click();};
+['incTitle','incWhere','incSev','incNotes'].forEach(id=>{const el=document.getElementById(id);el.value=localStorage.getItem('eye_'+id)||el.value;el.addEventListener('input',()=>localStorage.setItem('eye_'+id,el.value));});
+</script></body>
 </html>
