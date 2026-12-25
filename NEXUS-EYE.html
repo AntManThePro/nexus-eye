@@ -1150,6 +1150,7 @@ setTimeout(pushBoot,280);
 /* ---- Three scene ---- */
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+canvas.addEventListener('webglcontextlost',()=>console.warn('[SV-DIAG] webglcontextlost'));canvas.addEventListener('webglcontextrestored',()=>console.warn('[SV-DIAG] webglcontextrestored')); /* SV-DIAG diagnostic only */
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.setClearColor(COL.void);
@@ -3186,7 +3187,7 @@ async function svDrop(cam){
   /* act 2: leave the globe, fade the full-screen viewer in */
   const el=svEl();el.querySelector('.sv-sheet').classList.remove('open');el.querySelector('.sv-pano').innerHTML='';
   el.classList.add('open');void el.offsetWidth;el.classList.add('in');svCur.act=2;
-  canvas.style.visibility='hidden';document.documentElement.classList.add('sv-on');
+  console.log('[SV-DIAG] svDrop: globe canvas left visible behind full-screen viewer (Stage A)'); /* SV-DIAG */
   svHeader(hit);
   try{if(hit.provider==='google')await svOpenGoogle(el,cam,hit);else await svOpenMly(el,cam,hit);}
   catch(e){el.querySelector('.sv-pano').innerHTML='<div class="sv-msg">Street viewer failed to load · '+esc(e&&e.message||'error')+'<br/>nothing faked · ✕ GLOBE to return</div>';}
@@ -3225,7 +3226,7 @@ function svClose(){
   const el=document.getElementById('svView');if(!el||!svCur&&!el.classList.contains('open'))return;
   const cur=svCur;svCur=null;
   try{if(cur&&cur.obj){if(cur.obj.remove)cur.obj.remove();else if(cur.obj.setVisible)cur.obj.setVisible(false);}}catch(e){}
-  el.classList.remove('in');canvas.style.visibility='';document.documentElement.classList.remove('sv-on');
+  el.classList.remove('in');console.log('[SV-DIAG] svClose: isContextLost=',renderer.getContext().isContextLost()); /* SV-DIAG */
   setTimeout(()=>{if(!svCur){el.classList.remove('open');el.querySelector('.sv-pano').innerHTML='';}},document.hidden?0:460);
   window.__nexusStreet.view=null;
 }
@@ -5541,5 +5542,26 @@ setInterval(()=>{if(bootDone)loadQuakes();},5*60*1000);
 })();
 </script>
 <div class="egg">The globe is round. DoubleA checked. Twice. <small>Fine print: no flat-earthers were consulted, the cameras are real public feeds, and if the globe keeps spinning after you let go — that's inertia, not a conspiracy. Not perfect, just real.</small></div>
-</body>
+<div id="incidentPanel" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(5,10,18,.94);border:1px solid #00ff87;border-radius:10px;padding:12px;width:min(320px,calc(100vw - 24px));color:#e8f8ee;font:13px system-ui">
+<b style="color:#00ff87">INCIDENT PACKET</b>
+<input id="incTitle" placeholder="Incident title" style="width:100%;margin:8px 0 4px;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234">
+<input id="incWhere" placeholder="Location / zone" style="width:100%;margin:4px 0;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234">
+<select id="incSev" style="width:100%;margin:4px 0;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234"><option>Monitor</option><option>Elevated</option><option>High</option><option>Critical</option></select>
+<textarea id="incNotes" rows="3" placeholder="What you see, what changed, action taken" style="width:100%;margin:4px 0;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234"></textarea>
+<button id="incCopy" style="background:#00ff87;color:#02120a;border:0;border-radius:6px;padding:9px 12px;font-weight:700;margin:6px 6px 0 0">COPY PACKET</button>
+<button id="incDl" style="background:transparent;color:#00ff87;border:1px solid #00ff87;border-radius:6px;padding:9px 12px;margin-top:6px">DOWNLOAD .MD</button>
+<div id="incOut" style="color:#9fb8aa;margin-top:8px;line-height:1.5"></div></div>
+<script>
+function incText(){const hud=[...document.querySelectorAll('#hud button')].filter(b=>b.className.includes('on')||b.getAttribute('aria-pressed')==='true').map(b=>b.textContent.trim());
+ return ['NEXUS EYE INCIDENT PACKET — '+new Date().toLocaleString(),
+ 'Title: '+(document.getElementById('incTitle').value||'untitled'),
+ 'Location/zone: '+(document.getElementById('incWhere').value||'not entered'),
+ 'Severity: '+document.getElementById('incSev').value,
+ 'Active layers: '+(hud.join(', ')||'none marked active'),
+ 'Source: NEXUS EYE live view (public feeds; verify before acting)','',
+ 'Notes:',document.getElementById('incNotes').value||'—'].join('\n');}
+document.getElementById('incCopy').onclick=async()=>{try{await navigator.clipboard.writeText(incText());document.getElementById('incOut').textContent='Packet copied '+new Date().toLocaleTimeString();}catch(e){prompt('Copy packet:',incText());}};
+document.getElementById('incDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([incText()],{type:'text/markdown'}));a.download='eye-incident-'+Date.now()+'.md';a.click();};
+['incTitle','incWhere','incSev','incNotes'].forEach(id=>{const el=document.getElementById(id);el.value=localStorage.getItem('eye_'+id)||el.value;el.addEventListener('input',()=>localStorage.setItem('eye_'+id,el.value));});
+</script></body>
 </html>
