@@ -4,8 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#07070a"/>
-<meta name="description" content="NEXUS EYE v0.5.0 — photoreal field-ops planet console by DoubleA (@AntManThePro)"/>
-<title>NEXUS EYE · v0.5.0</title>
+<meta name="description" content="NEXUS EYE v0.6.0 — photoreal field-ops planet console by DoubleA (@AntManThePro)"/>
+<title>NEXUS EYE · v0.6.0</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"/>
@@ -496,7 +496,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
     <circle cx="48" cy="20" r="2" fill="#ffcc00"/>
   </svg>
   <div class="boot-title">NEXUS EYE</div>
-  <div class="boot-sub">SPATIAL INTEL · v0.5.0 · FIELD OPS</div>
+  <div class="boot-sub">SPATIAL INTEL · v0.6.0 · FIELD OPS</div>
   <div class="boot-log" id="bootLog"></div>
   <div class="boot-bar"><i id="bootBar"></i></div>
   <button class="boot-skip pe" id="bootSkip" type="button">SKIP BOOT ▸</button>
@@ -511,7 +511,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
       <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#00ff87" stroke-width="1.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#60efff" stroke-width="1" opacity=".7"/><ellipse cx="32" cy="32" rx="28" ry="10" fill="none" stroke="#ff0080" stroke-width="1" opacity=".8"/><circle cx="32" cy="32" r="6" fill="#00ff87"/><circle cx="32" cy="32" r="2.5" fill="#07070a"/><circle cx="48" cy="20" r="2" fill="#ffcc00"/></svg>
       <div>
         <h1>NEXUS EYE</h1>
-        <div class="ver">v0.5.0 · OPERATOR // DOUBLEA · ANTMAN ASSIST</div>
+        <div class="ver">v0.6.0 · OPERATOR // DOUBLEA · ANTMAN ASSIST</div>
       </div>
     </div>
     <div class="badges">
@@ -724,7 +724,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
           <li>Netlify-ready · /api/air function · keyless local HTML</li>
           <li>Direct action · verify everything · no fluff</li>
         </ul>
-        <div class="contact">NEXUS EYE v0.5.0 · ORIGINAL</div>
+        <div class="contact">NEXUS EYE v0.6.0 · ORIGINAL</div>
       </div>
       <p style="margin-top:12px;opacity:.7;font-size:10px">Tip: open HIRE, zoom Earth, tap a CCTV marker, screenshot the HUD.</p>
     </div>
@@ -1085,7 +1085,7 @@ const bootEl=document.getElementById('boot');
 const bootLog=document.getElementById('bootLog');
 const bootBar=document.getElementById('bootBar');
 const lines=[
-  'NEXUS EYE KERNEL · v0.5.0',
+  'NEXUS EYE KERNEL · v0.6.0',
   'FEED · NOAA SWPC OVATION AURORA + Kp · STANDBY (rail AURORA or ?layers=…,aur)',
   'FEED · NASA FIRMS MODIS FIRE · STANDBY (rail FIRE or ?layers=…,fire)',
   'FEED · USGS VOLCANO WATCH · STANDBY (rail VOLC or ?layers=…,volc)',
@@ -1150,7 +1150,7 @@ setTimeout(pushBoot,280);
 /* ---- Three scene ---- */
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-canvas.addEventListener('webglcontextlost',()=>console.warn('[SV-DIAG] webglcontextlost'));canvas.addEventListener('webglcontextrestored',()=>console.warn('[SV-DIAG] webglcontextrestored')); /* SV-DIAG diagnostic only */
+/* globe canvas stays visible behind street viewer (Stage A redraw fix) */
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.setClearColor(COL.void);
@@ -3104,11 +3104,12 @@ function svDate(v){
 function svDateHtml(dt){return 'captured '+esc(dt.label)+(dt.stale?' · <b style="color:var(--y)">STALE · '+SV_STALE_YEAR+' or older</b>':'');}
 /* ---- Google (Maps JS, loaded only when a probe or drop needs it) ---- */
 function svGoogleLoad(){
-  if(!svCfg.google||svGoogleAuthFail)return Promise.reject(new Error('google not configured'));
+  if(!svCfg.google)return Promise.reject(new Error('google not configured'));
+  if(svGoogleAuthFail)return Promise.reject(new Error('google key refused on this site'));
   if(svGoogleP)return svGoogleP;
   svGoogleP=new Promise((res,rej)=>{
     const t=setTimeout(()=>rej(new Error('google load timeout')),15000);
-    window.gm_authFailure=()=>{svGoogleAuthFail=true;svGoogleP=null;setTicker('STREET · Google key refused · using Mapillary',8000);};
+    window.gm_authFailure=()=>{svGoogleAuthFail=true;svGoogleP=null;setTicker('STREET · Google key refused on this site'+(svCfg.mapillary?' · using Mapillary':' · Mapillary fallback not configured'),8000);};
     window.__nxSvGReady=()=>{clearTimeout(t);res(window.google.maps);};
     const s=document.createElement('script');s.async=true;s.referrerPolicy='strict-origin-when-cross-origin';
     s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(SV_GKEY)+'&v=weekly&loading=async&callback=__nxSvGReady';
@@ -3229,7 +3230,6 @@ async function svDrop(camIn){
   /* act 2: leave the globe, fade the full-screen viewer in */
   const el=svEl();el.querySelector('.sv-sheet').classList.remove('open');el.querySelector('.sv-pano').innerHTML='';
   el.classList.add('open');void el.offsetWidth;el.classList.add('in');svCur.act=2;
-  console.log('[SV-DIAG] svDrop: globe canvas left visible behind full-screen viewer (Stage A)'); /* SV-DIAG */
   svHeader(hit);
   try{if(hit.provider==='google')await svOpenGoogle(el,cam,hit);else await svOpenMly(el,cam,hit);}
   catch(e){el.querySelector('.sv-pano').innerHTML='<div class="sv-msg">Street viewer failed to load · '+esc(e&&e.message||'error')+'<br/>nothing faked · ✕ GLOBE to return</div>';}
@@ -3268,7 +3268,7 @@ function svClose(){
   const el=document.getElementById('svView');if(!el||!svCur&&!el.classList.contains('open'))return;
   const cur=svCur;svCur=null;
   try{if(cur&&cur.obj){if(cur.obj.remove)cur.obj.remove();else if(cur.obj.setVisible)cur.obj.setVisible(false);}}catch(e){}
-  el.classList.remove('in');console.log('[SV-DIAG] svClose: isContextLost=',renderer.getContext().isContextLost()); /* SV-DIAG */
+  el.classList.remove('in');
   setTimeout(()=>{if(!svCur){el.classList.remove('open');el.querySelector('.sv-pano').innerHTML='';}},document.hidden?0:460);
   window.__nexusStreet.view=null;
 }
