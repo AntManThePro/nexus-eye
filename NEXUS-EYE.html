@@ -4,8 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <meta name="theme-color" content="#07070a"/>
-<meta name="description" content="NEXUS EYE v0.5.0 — photoreal field-ops planet console by DoubleA (@AntManThePro)"/>
-<title>NEXUS EYE · v0.5.0</title>
+<meta name="description" content="NEXUS EYE v0.6.0 — photoreal field-ops planet console by DoubleA (@AntManThePro)"/>
+<title>NEXUS EYE · v0.6.0</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"/>
@@ -496,7 +496,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
     <circle cx="48" cy="20" r="2" fill="#ffcc00"/>
   </svg>
   <div class="boot-title">NEXUS EYE</div>
-  <div class="boot-sub">SPATIAL INTEL · v0.5.0 · FIELD OPS</div>
+  <div class="boot-sub">SPATIAL INTEL · v0.6.0 · FIELD OPS</div>
   <div class="boot-log" id="bootLog"></div>
   <div class="boot-bar"><i id="bootBar"></i></div>
   <button class="boot-skip pe" id="bootSkip" type="button">SKIP BOOT ▸</button>
@@ -511,7 +511,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
       <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="#00ff87" stroke-width="1.5"/><circle cx="32" cy="32" r="18" fill="none" stroke="#60efff" stroke-width="1" opacity=".7"/><ellipse cx="32" cy="32" rx="28" ry="10" fill="none" stroke="#ff0080" stroke-width="1" opacity=".8"/><circle cx="32" cy="32" r="6" fill="#00ff87"/><circle cx="32" cy="32" r="2.5" fill="#07070a"/><circle cx="48" cy="20" r="2" fill="#ffcc00"/></svg>
       <div>
         <h1>NEXUS EYE</h1>
-        <div class="ver">v0.5.0 · OPERATOR // DOUBLEA · ANTMAN ASSIST</div>
+        <div class="ver">v0.6.0 · OPERATOR // DOUBLEA · ANTMAN ASSIST</div>
       </div>
     </div>
     <div class="badges">
@@ -724,7 +724,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
           <li>Netlify-ready · /api/air function · keyless local HTML</li>
           <li>Direct action · verify everything · no fluff</li>
         </ul>
-        <div class="contact">NEXUS EYE v0.5.0 · ORIGINAL</div>
+        <div class="contact">NEXUS EYE v0.6.0 · ORIGINAL</div>
       </div>
       <p style="margin-top:12px;opacity:.7;font-size:10px">Tip: open HIRE, zoom Earth, tap a CCTV marker, screenshot the HUD.</p>
     </div>
@@ -1085,7 +1085,7 @@ const bootEl=document.getElementById('boot');
 const bootLog=document.getElementById('bootLog');
 const bootBar=document.getElementById('bootBar');
 const lines=[
-  'NEXUS EYE KERNEL · v0.5.0',
+  'NEXUS EYE KERNEL · v0.6.0',
   'FEED · NOAA SWPC OVATION AURORA + Kp · STANDBY (rail AURORA or ?layers=…,aur)',
   'FEED · NASA FIRMS MODIS FIRE · STANDBY (rail FIRE or ?layers=…,fire)',
   'FEED · USGS VOLCANO WATCH · STANDBY (rail VOLC or ?layers=…,volc)',
@@ -1150,7 +1150,7 @@ setTimeout(pushBoot,280);
 /* ---- Three scene ---- */
 const canvas=document.getElementById('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
-canvas.addEventListener('webglcontextlost',()=>console.warn('[SV-DIAG] webglcontextlost'));canvas.addEventListener('webglcontextrestored',()=>console.warn('[SV-DIAG] webglcontextrestored')); /* SV-DIAG diagnostic only */
+/* globe canvas stays visible behind street viewer (Stage A redraw fix) */
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.setClearColor(COL.void);
@@ -3054,6 +3054,46 @@ function svBearing(lat1,lon1,lat2,lon2){const p1=lat1*DEG,p2=lat2*DEG,dl=(lon2-l
 function svMeters(lat1,lon1,lat2,lon2){return haversine(lat1,lon1,lat2,lon2)*1000;}
 function svBbox(lat,lon,halfM){const dLat=halfM/111195,dLon=halfM/(111195*Math.max(0.05,Math.cos(lat*DEG)));
   return [lon-dLon,lat-dLat,lon+dLon,lat+dLat];}
+/* ---- spot: the thing a street drop is anchored to ----
+   kind 'camera' wraps a CCTV cam and preserves today's copy, 100 m radius and cache id exactly.
+   kind 'globe' is a bare lat/lon (tap or screen centre); name is coordinates, never an invented
+   place name. Radius is a caller parameter (Anthony's 100 m vs 250 m call is still open) and is
+   part of the cache id so different radii never share a probe result. No gesture calls this yet. */
+function svNum(v){if(typeof v==='number')return Number.isFinite(v)?v:NaN;
+  if(typeof v==='string'&&v.trim()!==''){const n=Number(v);return Number.isFinite(n)?n:NaN;}return NaN;}
+function svSpot(latIn,lonIn,opts){
+  opts=opts||{};const lat=svNum(latIn),lon=svNum(lonIn);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return null;
+  const rIn=svNum(opts.radiusM);
+  const radiusM=Number.isFinite(rIn)?Math.max(10,Math.min(500,Math.round(rIn))):SV_MAX_M;
+  const anchor=opts.anchor==='centre'?'centre':'tap';
+  return {kind:'globe',lat,lon,radiusM,anchor,
+    id:'globe:'+lat.toFixed(4)+','+lon.toFixed(4)+'@'+radiusM+':'+anchor,
+    name:lat.toFixed(4)+', '+lon.toFixed(4),city:'',owner:'',region:''};
+}
+function svAsSpot(x){
+  if(!x)return null;
+  if(x.kind==='globe'||x.kind==='camera')return x;
+  return {kind:'camera',id:x.id,lat:x.lat,lon:x.lon,name:x.name,city:x.city||'',owner:x.owner||'',
+    region:x.region||'',radiusM:SV_MAX_M,anchor:'camera',cam:x};
+}
+function svAnchorNoun(spot){return spot.kind==='camera'?'camera':(spot.anchor==='centre'?'screen centre':'your tap');}
+function svAnchorPhrase(spot){return spot.kind==='camera'?'the camera':svAnchorNoun(spot);}
+/* Mapillary bbox must stay under 0.01 degrees on BOTH axes (API limit). At high latitude or
+   large radius the box is capped; truncated=true so a miss is never overclaimed as full-radius. */
+function svMlyHalfM(lat,radiusM){
+  const desired=Math.max(SV_BBOX_HALF_M,radiusM+20);
+  const cap=Math.floor(0.0049*111195*Math.max(0.05,Math.cos(lat*DEG)));
+  const half=Math.min(desired,cap,540);
+  return {half,truncated:half<desired};
+}
+/* coarse US bounding boxes (CONUS, AK, HI, PR) — gates the NWS line for globe spots only;
+   a point inside a box but outside NWS coverage just returns no alerts from the API. */
+function svSpotUS(spot){return spot.kind==='camera'?(spot.region==='TX'||spot.region==='US'):svInUS(spot.lat,spot.lon);}
+function svInUS(lat,lon){
+  const boxes=[[24,-125,50,-66],[51,-180,72,-129],[18,-162,23,-154],[17,-68,19,-65]];
+  return boxes.some(b=>lat>=b[0]&&lat<=b[2]&&lon>=b[1]&&lon<=b[3]);
+}
 /* capture date → {label, year, stale}. Google gives "YYYY-MM"; Mapillary gives epoch ms. Never guessed. */
 function svDate(v){
   if(typeof v==='string'&&/^\d{4}(-\d{2})?/.test(v)){const y=+v.slice(0,4);return {label:v.slice(0,7),year:y,stale:y<=SV_STALE_YEAR};}
@@ -3064,11 +3104,12 @@ function svDate(v){
 function svDateHtml(dt){return 'captured '+esc(dt.label)+(dt.stale?' · <b style="color:var(--y)">STALE · '+SV_STALE_YEAR+' or older</b>':'');}
 /* ---- Google (Maps JS, loaded only when a probe or drop needs it) ---- */
 function svGoogleLoad(){
-  if(!svCfg.google||svGoogleAuthFail)return Promise.reject(new Error('google not configured'));
+  if(!svCfg.google)return Promise.reject(new Error('google not configured'));
+  if(svGoogleAuthFail)return Promise.reject(new Error('google key refused on this site'));
   if(svGoogleP)return svGoogleP;
   svGoogleP=new Promise((res,rej)=>{
     const t=setTimeout(()=>rej(new Error('google load timeout')),15000);
-    window.gm_authFailure=()=>{svGoogleAuthFail=true;svGoogleP=null;setTicker('STREET · Google key refused · using Mapillary',8000);};
+    window.gm_authFailure=()=>{svGoogleAuthFail=true;svGoogleP=null;setTicker('STREET · Google key refused on this site'+(svCfg.mapillary?' · using Mapillary':' · Mapillary fallback not configured'),8000);};
     window.__nxSvGReady=()=>{clearTimeout(t);res(window.google.maps);};
     const s=document.createElement('script');s.async=true;s.referrerPolicy='strict-origin-when-cross-origin';
     s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(SV_GKEY)+'&v=weekly&loading=async&callback=__nxSvGReady';
@@ -3078,21 +3119,21 @@ function svGoogleLoad(){
   return svGoogleP;
 }
 async function svGoogleLib(){const gm=await svGoogleLoad();return gm.importLibrary?await gm.importLibrary('streetView'):gm;}
-async function svGoogleFind(cam){
+async function svGoogleFind(spot){const cam=spot;
   const L=await svGoogleLib();const sv=new L.StreetViewService();
   let r;
-  try{r=await sv.getPanorama({location:{lat:cam.lat,lng:cam.lon},radius:SV_MAX_M,preference:L.StreetViewPreference?L.StreetViewPreference.NEAREST:'nearest',sources:[L.StreetViewSource?L.StreetViewSource.OUTDOOR:'outdoor']});}
+  try{r=await sv.getPanorama({location:{lat:cam.lat,lng:cam.lon},radius:spot.radiusM,preference:L.StreetViewPreference?L.StreetViewPreference.NEAREST:'nearest',sources:[L.StreetViewSource?L.StreetViewSource.OUTDOOR:'outdoor']});}
   catch(e){const code=(e&&(e.code||e.status))||'';if(/ZERO_RESULTS|NOT_FOUND/i.test(String(code)+' '+String(e&&e.message)))return {miss:true};throw e;}
   const d=r&&r.data;if(svGoogleAuthFail)throw new Error('google key refused');
   if(!d||!d.location||!d.location.latLng)return {miss:true};
   const ll=d.location.latLng,lat=typeof ll.lat==='function'?ll.lat():ll.lat,lon=typeof ll.lng==='function'?ll.lng():ll.lng;
-  const m=svMeters(cam.lat,cam.lon,lat,lon);if(!(m<=SV_MAX_M))return {miss:true};
+  const m=svMeters(cam.lat,cam.lon,lat,lon);if(!(m<=spot.radiusM))return {miss:true};
   return {provider:'google',id:d.location.pano,lat,lon,m,date:svDate(d.imageDate),pano:true,heading:svBearing(lat,lon,cam.lat,cam.lon)};
 }
 /* ---- Mapillary v4 images endpoint: bbox 120 m each way, ≥115 m (tight boxes miss real images, Gem #63), haversine filter client-side ---- */
-async function svMlyFind(cam){
+async function svMlyFind(spot){const cam=spot;
   if(!svCfg.mapillary)throw new Error('mapillary not configured');
-  const bb=svBbox(cam.lat,cam.lon,SV_BBOX_HALF_M).map(v=>v.toFixed(6)).join(',');
+  const mlyBox=svMlyHalfM(cam.lat,spot.radiusM);const bb=svBbox(cam.lat,cam.lon,mlyBox.half).map(v=>v.toFixed(6)).join(',');
   const u='https://graph.mapillary.com/images?fields=id,captured_at,is_pano,camera_type,computed_geometry,geometry,compass_angle,computed_compass_angle,thumb_2048_url&limit=500&bbox='+bb+'&access_token='+encodeURIComponent(SV_MKEY);
   const ac=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),15000);
   let res;try{res=await fetch(u,{cache:'no-store',signal:ac?ac.signal:undefined,referrerPolicy:'no-referrer'});}finally{clearTimeout(to);}
@@ -3101,16 +3142,17 @@ async function svMlyFind(cam){
   const hits=[];
   j.data.forEach(im=>{const g=(im.computed_geometry&&im.computed_geometry.coordinates)||(im.geometry&&im.geometry.coordinates);
     if(!im||!im.id||!Array.isArray(g)||!Number.isFinite(+g[0])||!Number.isFinite(+g[1]))return;
-    const lat=+g[1],lon=+g[0],m=svMeters(cam.lat,cam.lon,lat,lon);if(!(m<=SV_MAX_M))return;
+    const lat=+g[1],lon=+g[0],m=svMeters(cam.lat,cam.lon,lat,lon);if(!(m<=spot.radiusM))return;
     const pano=im.is_pano===true||im.camera_type==='spherical'||im.camera_type==='equirectangular';
     const ca=Number.isFinite(+im.computed_compass_angle)?+im.computed_compass_angle:(Number.isFinite(+im.compass_angle)?+im.compass_angle:NaN);
     hits.push({provider:'mapillary',id:String(im.id),lat,lon,m,date:svDate(im.captured_at),pano,compass:ca,thumb:im.thumb_2048_url||'',heading:svBearing(lat,lon,cam.lat,cam.lon)});});
-  if(!hits.length)return {miss:true,scanned:j.data.length};
+  if(!hits.length)return {miss:true,scanned:j.data.length,truncated:mlyBox.truncated};
   hits.sort((a,b)=>a.m-b.m);
   return hits[0]; /* nearest real image, pano or flat — the flat label is shown when it is flat */
 }
 /* probe: Google first, Mapillary on a Google miss (or Google failure). Returns {state:'hit'|'none'|'unconfigured'|'error', ...} */
-function svProbe(cam,force){
+function svProbe(camIn,force){
+  const cam=svAsSpot(camIn);if(!cam)return Promise.resolve({state:'error',checked:[],notes:['bad spot']});
   const c=svProbeCache[cam.id];if(!force&&c&&(c.p||Date.now()-c.at<SV_CACHE_MS))return c.p||Promise.resolve(c.r);
   const checked=[],notes=[];
   const p=(async()=>{
@@ -3119,7 +3161,7 @@ function svProbe(cam,force){
       try{const g=await svGoogleFind(cam);if(!g.miss)hit=g;}catch(e){errs++;notes.push('Google check failed');}}
     else notes.push(svGoogleAuthFail?'Google key refused':'Google not configured on this build');
     if(!hit&&svCfg.mapillary){checked.push('Mapillary');
-      try{const m=await svMlyFind(cam);if(!m.miss)hit=m;}catch(e){errs++;notes.push('Mapillary check failed');}}
+      try{const m=await svMlyFind(cam);if(!m.miss)hit=m;else if(m.truncated)notes.push('Mapillary search area limited by its box-size limit');}catch(e){errs++;notes.push('Mapillary check failed');}}
     else if(!hit)notes.push('Mapillary not configured on this build');
     let r;
     if(hit)r={state:'hit',hit,checked,notes};
@@ -3162,32 +3204,32 @@ function svEl(){let el=document.getElementById('svView');if(el)return el;
   return el;}
 /* the header always describes the view on screen: provider, distance from the camera, capture date, 360 or flat */
 function svHeader(view){
-  const el=svEl(),cam=svCur&&svCur.cam;if(!cam)return;
-  el.querySelector('.p').textContent=svProviderName(view)+' · NEAREST VIEW AIMED AT CAMERA';
+  const el=svEl(),cam=svCur&&(svCur.spot||svAsSpot(svCur.cam));if(!cam)return;
+  const noun=svAnchorNoun(cam);
+  el.querySelector('.p').textContent=svProviderName(view)+' · NEAREST VIEW AIMED AT '+(cam.kind==='camera'?'CAMERA':noun.toUpperCase());
   el.querySelector('.n').textContent=cam.name+(cam.city?' · '+cam.city:'');
   const chips=[];
-  chips.push('<span class="sv-chip c">'+Math.round(view.m)+' m from camera</span>');
+  chips.push('<span class="sv-chip c">'+Math.round(view.m)+' m from '+noun+'</span>');
   chips.push('<span class="sv-chip'+(view.date.stale?' stale':'')+'">'+svDateHtml(view.date).replace(/<[^>]+>/g,'')+'</span>');
   chips.push(view.pano?'<span class="sv-chip">360° · drag to look · tap arrows to hop</span>':'<span class="sv-chip flat">flat photo, not a 360 view</span>');
-  if(!view.pano&&Number.isFinite(view.compass)){let d=((view.heading-view.compass+540)%360)-180;chips.push('<span class="sv-chip c">'+(Math.abs(d)<5?'camera is straight ahead in this frame':'camera is '+Math.abs(Math.round(d))+'° '+(d<0?'left':'right')+' of this frame')+'</span>');}
+  if(!view.pano&&Number.isFinite(view.compass)){let d=((view.heading-view.compass+540)%360)-180;chips.push('<span class="sv-chip c">'+(Math.abs(d)<5?noun+' is straight ahead in this frame':noun+' is '+Math.abs(Math.round(d))+'° '+(d<0?'left':'right')+' of this frame')+'</span>');}
   if(view.provider==='mapillary')chips.push('<span class="sv-chip c">© Mapillary contributors · CC BY-SA</span>');
   el.querySelector('.chips').innerHTML=chips.join('');
   window.__nexusStreet.view=Object.assign({},view,{date:view.date.label,stale:view.date.stale});
 }
-async function svDrop(cam){
-  if(!cam)return;
+async function svDrop(camIn){
+  const cam=svAsSpot(camIn);if(!cam)return;
   let r=svProbeCache[cam.id]&&svProbeCache[cam.id].r;
-  if(!r||r.state==='error'){svBtnPaint(cam,null);r=await svProbe(cam,true);svBtnPaint(cam,r);}
-  if(r.state!=='hit'){setTicker('STREET · '+(r.state==='none'?'No street imagery here':'street imagery unavailable'),6000);return;}
-  const hit=r.hit;svCur={cam,hit,obj:null,act:1};
+  if(!r||r.state==='error'){if(cam.kind==='camera')svBtnPaint(cam.cam,null);r=await svProbe(cam,true);if(cam.kind==='camera')svBtnPaint(cam.cam,r);}
+  if(r.state!=='hit'){setTicker('STREET · '+(r.state==='none'?(cam.kind==='camera'?'No street imagery here':'No street imagery here · checked within '+cam.radiusM+' m'+(r.notes&&r.notes.length?' · '+r.notes.join(' · '):'')):'street imagery unavailable'),6000);return;}
+  const hit=r.hit;svCur={cam,spot:cam,hit,obj:null,act:1};
   /* act 1: fly down to the camera on the globe */
   aimAt(cam.lat,cam.lon,1.85,false);setTicker('STREET · dropping to '+cam.name,4000);
   await new Promise(res=>setTimeout(res,document.hidden?0:900));
-  if(!svCur||svCur.cam!==cam)return;
+  if(!svCur||svCur.spot!==cam)return;
   /* act 2: leave the globe, fade the full-screen viewer in */
   const el=svEl();el.querySelector('.sv-sheet').classList.remove('open');el.querySelector('.sv-pano').innerHTML='';
   el.classList.add('open');void el.offsetWidth;el.classList.add('in');svCur.act=2;
-  console.log('[SV-DIAG] svDrop: globe canvas left visible behind full-screen viewer (Stage A)'); /* SV-DIAG */
   svHeader(hit);
   try{if(hit.provider==='google')await svOpenGoogle(el,cam,hit);else await svOpenMly(el,cam,hit);}
   catch(e){el.querySelector('.sv-pano').innerHTML='<div class="sv-msg">Street viewer failed to load · '+esc(e&&e.message||'error')+'<br/>nothing faked · ✕ GLOBE to return</div>';}
@@ -3226,7 +3268,7 @@ function svClose(){
   const el=document.getElementById('svView');if(!el||!svCur&&!el.classList.contains('open'))return;
   const cur=svCur;svCur=null;
   try{if(cur&&cur.obj){if(cur.obj.remove)cur.obj.remove();else if(cur.obj.setVisible)cur.obj.setVisible(false);}}catch(e){}
-  el.classList.remove('in');console.log('[SV-DIAG] svClose: isContextLost=',renderer.getContext().isContextLost()); /* SV-DIAG */
+  el.classList.remove('in');
   setTimeout(()=>{if(!svCur){el.classList.remove('open');el.querySelector('.sv-pano').innerHTML='';}},document.hidden?0:460);
   window.__nexusStreet.view=null;
 }
@@ -3237,7 +3279,7 @@ addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='Esc')&&svCur){e.st
    reachable says "not available" — never filled in. Weather is a numerical MODEL (Open-Meteo) and is labeled MODEL.
    The verdict is rule-based (not a model) and lists every reason it used. */
 const SV_WMO={0:'clear',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'freezing fog',51:'light drizzle',53:'drizzle',55:'heavy drizzle',56:'freezing drizzle',57:'heavy freezing drizzle',61:'light rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'heavy freezing rain',71:'light snow',73:'snow',75:'heavy snow',77:'snow grains',80:'rain showers',81:'heavy showers',82:'violent showers',85:'snow showers',86:'heavy snow showers',95:'thunderstorm',96:'thunderstorm with hail',99:'thunderstorm with heavy hail'};
-function svCT(t){try{return new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' CT';}catch(e){return new Date(t).toISOString().slice(0,16)+' UTC';}}
+function svCT(t){if(!Number.isFinite(t))return '—';try{return new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' CT';}catch(e){return new Date(t).toISOString().slice(0,16)+' UTC';}}
 async function svFetchJSON(u,ms,hdr){const ac=typeof AbortController!=='undefined'?new AbortController():null,to=setTimeout(()=>ac&&ac.abort(),ms||12000);
   try{const r=await fetch(u,{cache:'no-store',headers:hdr||{Accept:'application/json'},signal:ac?ac.signal:undefined});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(to);}}
 /* pure verdict from real inputs — exported for the self-test */
@@ -3257,25 +3299,109 @@ function svVerdict(inp){
   else missing.push('fire hotspots');
   if(inp.quake){used.push('USGS');if(inp.quake.near&&inp.quake.near.mag>=4.5&&inp.quake.near.km<=100)caution.push('M'+inp.quake.near.mag.toFixed(1)+' quake '+Math.round(inp.quake.near.km)+' km away in the last day');}
   else missing.push('earthquakes');
+  if(inp.air&&Number.isFinite(inp.air.aqi)){used.push('air model');
+    if(inp.air.aqi>=151)caution.push('air quality unhealthy (model US AQI '+Math.round(inp.air.aqi)+')');
+    else if(inp.air.aqi>=101)caution.push('air quality unhealthy for sensitive groups (model US AQI '+Math.round(inp.air.aqi)+')');}
+  else if(inp.airNA)missing.push('air quality');
+  if(inp.outage){used.push('outage tracker');
+    if(Number.isFinite(inp.outage.pct)&&inp.outage.pct>=10)caution.push('widespread power outage in '+inp.outage.county+' ('+inp.outage.pct.toFixed(1)+'% of tracked customers out)');}
+  else if(inp.outageNA)missing.push('power outages');
   const core=!!(inp.nws||inp.wx);
   let v=avoid.length?'AVOID':caution.length?'CAUTION':core?'GO':'NO VERDICT';
   const reasons=v==='AVOID'?avoid.concat(caution):v==='CAUTION'?caution:v==='GO'?['no alert, hazard or rough weather found in '+used.join(', ')]:['not enough live inputs (needs NWS alerts or weather)'];
   return {v,reasons,used,missing};
 }
-async function svBriefBuild(cam,force){
+
+/* BRIEF v2 keyless rows (Dec 27 staging): AIR model, RIVER, TIDE, OUTAGE.
+   Each returns {line|null, inpKey, inpVal} and never throws; a failed feed
+   becomes an honest na line and joins verdict missing, never a guess. */
+const svCountyCache={},svOutageCache={};let svTideStationsP=null;
+function svAqiBand(a){return a<=50?'good':a<=100?'moderate':a<=150?'unhealthy for sensitive groups':a<=200?'unhealthy':a<=300?'very unhealthy':'hazardous';}
+async function svAirRow(cam){
+  try{const j=await svFetchJSON('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+cam.lat.toFixed(4)+'&longitude='+cam.lon.toFixed(4)+'&current=us_aqi,pm2_5&timezone=GMT',10000);
+    const cu=j&&j.current;if(!cu||cu.us_aqi==null||cu.us_aqi===''||!Number.isFinite(+cu.us_aqi))throw new Error('bad shape');
+    const aqi=+cu.us_aqi,pm=(cu.pm2_5==null||cu.pm2_5==='')?NaN:+cu.pm2_5;
+    const tt=Date.parse(String(cu.time||'')+(/Z$|[+-]\d\d:?\d\d$/.test(String(cu.time||''))?'':'Z'));
+    return {inpKey:'air',inpVal:{aqi},line:{src:'OPEN-METEO AIR',model:true,t:Number.isFinite(tt)?svCT(tt):'—',
+      txt:'US AQI '+Math.round(aqi)+' ('+svAqiBand(aqi)+')'+(Number.isFinite(pm)?', PM2.5 '+pm.toFixed(1)+' µg/m³':'')+' — model estimate, not a measurement.'}};}
+  catch(e){return {inpKey:'airNA',inpVal:true,line:{src:'OPEN-METEO AIR',model:true,t:'—',txt:'not available (air model request failed)',na:true}};}
+}
+async function svRiverRow(cam){
+  if(!svSpotUS(cam))return {line:{src:'USGS RIVER',t:'—',txt:'not available (USGS covers the US only)',na:true}};
+  try{const dLat=0.09,dLon=0.09/Math.max(0.2,Math.cos(cam.lat*DEG));
+    const bbox=[cam.lon-dLon,cam.lat-dLat,cam.lon+dLon,cam.lat+dLat].map(v=>v.toFixed(5)).join(',');
+    const j=await svFetchJSON('https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items?f=json&limit=100&bbox='+bbox,12000);
+    const gages=(j&&j.features||[]).map(f=>{const c=f.geometry&&f.geometry.coordinates;if(!c)return null;
+      return {id:f.id,name:(f.properties&&f.properties.monitoring_location_name)||f.id,km:haversine(cam.lat,cam.lon,c[1],c[0])};})
+      .filter(g=>g&&g.km<=10).sort((a,b)=>a.km-b.km);
+    if(!gages.length)return {line:{src:'USGS RIVER',t:svCT(Date.now()),txt:'No USGS river gage within 10 km of '+(cam.kind==='camera'?'this camera':'this spot')+'.',na:true}};
+    for(const g of gages.slice(0,5)){
+      try{const v=await svFetchJSON('https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=json&monitoring_location_id='+encodeURIComponent(g.id),12000);
+        const rows=(v&&v.features||[]).map(f=>f.properties).filter(x=>x&&x.parameter_code==='00065'&&x.value!=null&&x.value!==''&&Number.isFinite(+x.value))
+          .sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+        if(rows.length){const r=rows[0];
+          return {line:{src:'USGS RIVER',t:svCT(Date.parse(r.time)),
+            txt:'Gage height '+ (+r.value).toFixed(2)+' ft at '+esc(g.name)+', '+g.km.toFixed(1)+' km away'+(/provisional/i.test(r.approval_status||'')?' (provisional)':'')+'. Info only — flood warnings come from NWS above.'}};}
+      }catch(e){/* fall through to next gage */}
+    }
+    return {line:{src:'USGS RIVER',t:svCT(Date.now()),txt:'Nearest USGS gages within 10 km report no current gage height.',na:true}};}
+  catch(e){return {line:{src:'USGS RIVER',t:'—',txt:'not available (USGS request failed)',na:true}};}
+}
+async function svTideRow(cam){
+  if(!svSpotUS(cam))return {line:null};
+  try{if(!svTideStationsP)svTideStationsP=svFetchJSON('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels&units=english',15000)
+      .then(j=>(j&&j.stations||[]).filter(x=>Number.isFinite(+x.lat)&&Number.isFinite(+x.lng)));
+    const stations=await svTideStationsP;
+    let best=null;stations.forEach(x=>{const km=haversine(cam.lat,cam.lon,+x.lat,+x.lng);if(km<=25&&(!best||km<best.km))best={km,id:x.id,name:x.name};});
+    if(!best)return {line:null}; /* inland: no tide row at all, never a fake na */
+    const j=await svFetchJSON('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=water_level&application=NEXUS-Eye&date=latest&datum=MLLW&station='+encodeURIComponent(best.id)+'&time_zone=gmt&units=english&format=json',12000);
+    const d=j&&j.data&&j.data[0];if(!d||d.v==null||d.v===''||!Number.isFinite(+d.v))throw new Error('bad shape');
+    return {line:{src:'NOAA TIDE',t:svCT(Date.parse(String(d.t).replace(' ','T')+'Z')),
+      txt:'Water level '+(+d.v).toFixed(2)+' ft MLLW at '+esc(best.name)+' station, '+best.km.toFixed(1)+' km away'+(d.q==='p'?' (preliminary)':'')+'. Measured at the station, not at '+(cam.kind==='camera'?'the camera':'this spot')+'.'}};}
+  catch(e){svTideStationsP=null;return {line:{src:'NOAA TIDE',t:'—',txt:'not available (NOAA tide request failed)',na:true}};}
+}
+async function svOutageRow(cam){
+  if(!svSpotUS(cam))return {line:{src:'OUTAGE',t:'—',txt:'not available (county outage tracking is US only)',na:true}};
+  try{const ck=cam.lat.toFixed(3)+','+cam.lon.toFixed(3);
+    let county=svCountyCache[ck];
+    if(!county){county=await svFetchJSON('/api/county?lat='+cam.lat.toFixed(5)+'&lon='+cam.lon.toFixed(5),12000);svCountyCache[ck]=county;}
+    if(!county||!county.fips)return {line:{src:'OUTAGE',t:svCT(Date.now()),txt:'No US county at this spot, so no county outage row.',na:true}};
+    let out=svOutageCache[county.fips];
+    if(!out||Date.now()-out.at>SV_BRIEF_MS){
+      const j=await svFetchJSON('https://massoutage.com/api/v1/live/counties/'+encodeURIComponent(county.fips),12000);
+      const d=j&&j.data;if(!d||d.customers_out==null||d.customers_out===''||!Number.isFinite(+d.customers_out))throw new Error('bad shape');
+      const tracked=(d.customers_tracked!=null&&d.customers_tracked!==''&&Number.isFinite(+d.customers_tracked))?+d.customers_tracked:((d.tracked!=null&&d.tracked!==''&&Number.isFinite(+d.tracked))?+d.tracked:NaN);
+      const utils=Array.isArray(d.utilities)?d.utilities.map(u=>u&&(u.name||u.utility)).filter(Boolean):[];
+      out={at:Date.now(),customersOut:+d.customers_out,incidents:(d.incident_count!=null&&d.incident_count!==''&&Number.isFinite(+d.incident_count))?+d.incident_count:null,
+        tracked,pct:Number.isFinite(tracked)&&tracked>0?(+d.customers_out/tracked*100):NaN,utils,
+        asOf:(j.meta&&j.meta.live&&j.meta.live.last_poll_ts)||d.updated_at||null};
+      svOutageCache[county.fips]=out;}
+    const name=county.county||'this county';
+    return {inpKey:'outage',inpVal:{pct:out.pct,county:name},
+      line:{src:'OUTAGE',t:out.asOf?svCT(Date.parse(out.asOf)):svCT(out.at),
+        txt:out.customersOut.toLocaleString()+' customers out in '+esc(name)
+          +(Number.isFinite(out.tracked)?' of '+out.tracked.toLocaleString()+' tracked':'')
+          +(out.incidents!=null?', '+out.incidents+' incident'+(out.incidents===1?'':'s'):'')
+          +(out.utils.length?' ('+out.utils.map(esc).join(', ')+')':'')
+          +' — county-level, independent tracker (MassOutage), confirm with the utility.'}};}
+  catch(e){return {inpKey:'outageNA',inpVal:true,line:{src:'OUTAGE',t:'—',txt:'not available (county/outage request failed)',na:true}};}
+}
+async function svBriefBuild(camIn,force){
+  const cam=svAsSpot(camIn);if(!cam)return Promise.reject(new Error('bad spot'));
   const c=svBriefCache[cam.id];if(!force&&c&&(c.p||Date.now()-c.at<SV_BRIEF_MS))return c.p||c.r;
   const p=(async()=>{
     const lines=[],inp={},now=Date.now();
-    /* 1. the camera itself */
-    const S=cctvStatus(cam),st=cctvState[cam.id]||{};
-    lines.push({src:esc(cam.owner)+' CCTV',t:st.okAt?svCT(st.okAt):'—',txt:'Official public traffic camera "'+esc(cam.name)+'"'+(cam.city?' in '+esc(cam.city):'')+'. Frame status: '+esc(S.s)+(S.s==='LIVE'?' (refreshed still, not video).':'.')});
+    /* 1. the anchor itself: camera line for cameras, coordinates only for globe spots */
+    if(cam.kind==='camera'){const S=cctvStatus(cam.cam),st=cctvState[cam.id]||{};
+      lines.push({src:esc(cam.owner)+' CCTV',t:st.okAt?svCT(st.okAt):'—',txt:'Official public traffic camera "'+esc(cam.name)+'"'+(cam.city?' in '+esc(cam.city):'')+'. Frame status: '+esc(S.s)+(S.s==='LIVE'?' (refreshed still, not video).':'.')});}
+    else lines.push({src:'SPOT',t:'—',txt:'Globe spot at '+esc(cam.name)+' (coordinates only — no place name claimed). Nearest street view is aimed back at '+svAnchorNoun(cam)+'.'});
     /* 2. street imagery */
     const pr=svProbeCache[cam.id]&&svProbeCache[cam.id].r;
-    if(pr&&pr.state==='hit'){const h=pr.hit;lines.push({src:svProviderName(h),t:'captured '+esc(h.date.label),txt:'Nearest street photo '+Math.round(h.m)+' m from the camera'+(h.pano?', 360°':', flat photo, not a 360 view')+(h.date.stale?'. STALE — '+SV_STALE_YEAR+' or older; the street may look different now.':'.')});}
-    else if(pr&&pr.state==='none')lines.push({src:'STREET',t:svCT(svProbeCache[cam.id].at),txt:'No street imagery here ('+pr.checked.join(' + ')+' within '+SV_MAX_M+' m).'});
+    if(pr&&pr.state==='hit'){const h=pr.hit;lines.push({src:svProviderName(h),t:'captured '+esc(h.date.label),txt:'Nearest street photo '+Math.round(h.m)+' m from '+svAnchorPhrase(cam)+(h.pano?', 360°':', flat photo, not a 360 view')+(h.date.stale?'. STALE — '+SV_STALE_YEAR+' or older; the street may look different now.':'.')});}
+    else if(pr&&pr.state==='none')lines.push({src:'STREET',t:svCT(svProbeCache[cam.id].at),txt:'No street imagery here ('+pr.checked.join(' + ')+' within '+cam.radiusM+' m'+(cam.kind!=='camera'&&pr.notes&&pr.notes.length?'; '+pr.notes.join('; '):'')+').'});
     else lines.push({src:'STREET',t:'—',txt:'not available',na:true});
     /* 3. NWS alerts for this exact point (keyless, api.weather.gov — US only) */
-    if(cam.region==='TX'||cam.region==='US'){
+    if(svSpotUS(cam)){
       try{const j=await svFetchJSON('https://api.weather.gov/alerts/active?status=actual&point='+cam.lat.toFixed(4)+','+cam.lon.toFixed(4),12000,{Accept:'application/geo+json'});
         if(!j||!Array.isArray(j.features))throw new Error('bad shape');
         const act=j.features.map(f=>f&&f.properties).filter(p=>p&&typeof p.event==='string'&&alertInEffect(p,now));inp.nws=act.map(p=>({event:p.event,severity:p.severity}));
@@ -3297,6 +3423,9 @@ async function svBriefBuild(cam,force){
     if(fresh.quake&&fresh.quake.okAt){let best=null;quakeData.forEach(q=>{const k=haversine(cam.lat,cam.lon,q.lat,q.lon);if(k<=300&&(!best||q.mag>best.mag||(q.mag===best.mag&&k<best.km)))best={km:k,mag:q.mag,t:q.props&&q.props.time};});
       inp.quake={near:best};lines.push({src:'USGS',t:'pulled '+svCT(fresh.quake.okAt),txt:best?'Strongest quake within 300 km in the past day: M'+best.mag.toFixed(1)+', '+Math.round(best.km)+' km away'+(best.t?' ('+svCT(best.t)+')':'')+'.':'No M2.5+ quake within 300 km in the past day.'});}
     else lines.push({src:'USGS',t:'—',txt:'not available (QUAKE feed not loaded)',na:true});
+    /* 7-10. BRIEF v2 keyless rows, fetched together, shown in fixed order */
+    const v2=await Promise.all([svAirRow(cam),svRiverRow(cam),svTideRow(cam),svOutageRow(cam)]);
+    v2.forEach(r=>{if(r.inpKey)inp[r.inpKey]=r.inpVal;if(r.line)lines.push(r.line);});
     const verdict=svVerdict(inp);
     const r={at:Date.now(),lines,verdict,inp};svBriefCache[cam.id]={at:Date.now(),r};return r;
   })();
@@ -3304,9 +3433,12 @@ async function svBriefBuild(cam,force){
   p.catch(()=>{delete svBriefCache[cam.id];});
   return p;
 }
-function svBriefHtml(cam,b){
+function svBriefHtml(camIn,b){
+  const cam=svAsSpot(camIn);
   const v=b.verdict,cls={GO:'go',CAUTION:'caution',AVOID:'avoid'}[v.v]||'nov';
-  return '<div class="sv-sum">You are looking at '+esc(cam.name)+(cam.city?', '+esc(cam.city):'')+' — a public '+esc(cam.owner)+' traffic camera.</div>'+
+  return '<div class="sv-sum">'+(cam.kind==='camera'
+    ?'You are looking at '+esc(cam.name)+(cam.city?', '+esc(cam.city):'')+' — a public '+esc(cam.owner)+' traffic camera.'
+    :'You are looking at the nearest street view to '+svAnchorNoun(cam)+' at '+esc(cam.name)+'.')+'</div>'+
     '<div><span class="sv-verdict '+cls+'">'+v.v+'</span></div><ul class="sv-reasons">'+v.reasons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
     b.lines.map(l=>'<div class="sv-line'+(l.na?' na':'')+'"><span class="s">'+l.src+' · '+l.t+'</span>'+(l.model?'<span class="m">MODEL</span>':'')+'<br/>'+l.txt+'</div>').join('')+
     '<div class="sv-rule">Verdict is rule-based from the feeds above, not a model. Missing: '+(v.missing.length?esc(v.missing.join(', ')):'none')+'. Built '+svCT(b.at)+'.</div>';
@@ -3332,10 +3464,28 @@ function svSelfTest(){
   ok('verdict CAUTION on thunderstorm',svVerdict({nws:[],wx:{code:95}}).v==='CAUTION');
   ok('verdict GO when clear',svVerdict({nws:[],wx:{code:1,gust:10,vis:20000},fire:{near:null},quake:{near:null}}).v==='GO');
   ok('NO VERDICT without inputs',svVerdict({}).v==='NO VERDICT');
+  ok('verdict CAUTION on model AQI 160',svVerdict({nws:[],wx:{code:1},air:{aqi:160}}).v==='CAUTION');
+  ok('verdict CAUTION on sensitive AQI 120',svVerdict({nws:[],wx:{code:1},air:{aqi:120}}).v==='CAUTION');
+  ok('model AQI 62 stays GO',svVerdict({nws:[],wx:{code:1},air:{aqi:62}}).v==='GO');
+  ok('verdict CAUTION on outage 12%',svVerdict({nws:[],wx:{code:1},outage:{pct:12,county:'Travis County'}}).v==='CAUTION');
+  ok('outage without denominator stays GO',svVerdict({nws:[],wx:{code:1},outage:{pct:NaN,county:'Travis County'}}).v==='GO');
+  ok('missing air/outage listed',(()=>{const m=svVerdict({nws:[],wx:{code:1},airNA:true,outageNA:true}).missing;return m.includes('air quality')&&m.includes('power outages');})());
+  ok('AQI bands',svAqiBand(32)==='good'&&svAqiBand(62)==='moderate'&&svAqiBand(160)==='unhealthy');
+  ok('globe spot id rounds + carries radius',svSpot(30.30267,-97.66131,{radiusM:250}).id==='globe:30.3027,-97.6613@250:tap');
+  ok('globe spot default radius = camera radius',svSpot(30.3,-97.66).radiusM===SV_MAX_M);
+  ok('globe spot radius clamped',svSpot(30.3,-97.66,{radiusM:99999}).radiusM===500&&svSpot(30.3,-97.66,{radiusM:1}).radiusM===10);
+  ok('bad spot rejected',svSpot(999,0)===null&&svSpot('x',0)===null&&svSpot(null,0)===null&&svSpot('',0)===null&&svSpot(true,0)===null);
+  ok('bad radius defaults, not 10',svSpot(30.3,-97.66,{radiusM:null}).radiusM===SV_MAX_M&&svSpot(30.3,-97.66,{radiusM:''}).radiusM===SV_MAX_M);
+  ok('anchor separates cache id',svSpot(30.3,-97.66).id!==svSpot(30.3,-97.66,{anchor:'centre'}).id);
+  ok('mapillary box under 0.01 deg at lat 72 / 250 m',(()=>{const b=svBbox(72,-150,svMlyHalfM(72,250).half);return (b[2]-b[0])<0.01&&(b[3]-b[1])<0.01&&svMlyHalfM(72,250).truncated;})());
+  ok('mapillary box under 0.01 deg at 500 m Austin',(()=>{const b=svBbox(30.27,-97.74,svMlyHalfM(30.27,500).half);return (b[2]-b[0])<0.01&&(b[3]-b[1])<0.01;})());
+  ok('camera wrapper preserves id + radius',(()=>{const s=svAsSpot({id:'c1',lat:30,lon:-97,name:'N'});return s.kind==='camera'&&s.id==='c1'&&s.radiusM===SV_MAX_M;})());
+  ok('US gate: Austin in, London out',svInUS(30.27,-97.74)&&!svInUS(51.5,-0.12));
   ok('unreplaced placeholder = not configured',!svKeyOk('%'+'%NX_X%'+'%')&&!svKeyOk('')&&!svKeyOk(undefined));
   return {pass:out.filter(x=>x.pass).length,total:out.length,out};
 }
 window.__nexusStreet={cfg:svCfg,probe:id=>svProbe(cctvById[id],true),drop:id=>svDrop(cctvById[id]||cctvOpen),close:svClose,brief:id=>svBriefBuild(cctvById[id]||cctvOpen,true),
+  spot:svSpot,probeSpot:(lat,lon,opts)=>svProbe(svSpot(lat,lon,opts),true),dropSpot:(lat,lon,opts)=>svDrop(svSpot(lat,lon,opts)),briefSpot:(lat,lon,opts)=>svBriefBuild(svSpot(lat,lon,opts),true),
   verdict:svVerdict,selfTest:svSelfTest,cache:svProbeCache,isOpen:()=>!!svCur,act:()=>svCur?svCur.act:0,view:null};
 window.__nexusCctv={cams:CCTV_CAMS,src:CCTV_SRC,state:cctvState,status:cctvStatus,open:id=>openCctv(cctvById[id]||CCTV_CAMS[id]),
   tick:()=>cctvOpen&&cctvTick(cctvOpen,true),close:cctvClose,filter:f=>cctvApplyFilter(f),verified:cctvVerifiedLive,counts:CCTV_COUNTS,
