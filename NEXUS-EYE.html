@@ -2375,7 +2375,8 @@ async function loadWx(){
     const arr=Array.isArray(j)?j:[j];
     arr.forEach((row,i)=>{
       const cur=row.current||{};
-      addWxMarker(wxCities[i],cur.temperature_2m,cur.weather_code);
+      if(cur.temperature_2m==null||cur.temperature_2m===''||!Number.isFinite(+cur.temperature_2m))return;
+      addWxMarker(wxCities[i],+cur.temperature_2m,cur.weather_code);
     });
     markFresh('wx',true,wxData.length);
     paintBadgeAge();
@@ -3410,10 +3411,10 @@ async function svBriefBuild(camIn,force){
     }else{lines.push({src:'NWS',t:'—',txt:'not available (NWS covers the US only)',na:true});}
     /* 4. weather MODEL at the point (Open-Meteo, keyless — same provider as the WX layer) */
     try{const j=await svFetchJSON('https://api.open-meteo.com/v1/forecast?latitude='+cam.lat.toFixed(4)+'&longitude='+cam.lon.toFixed(4)+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,visibility&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT');
-      const cu=j&&j.current;if(!cu||!Number.isFinite(+cu.temperature_2m))throw new Error('bad shape');
-      inp.wx={temp:+cu.temperature_2m,code:+cu.weather_code,wind:+cu.wind_speed_10m,gust:+cu.wind_gusts_10m,vis:cu.visibility==null?NaN:+cu.visibility};
+      const cu=j&&j.current;if(!cu||cu.temperature_2m==null||cu.temperature_2m===''||!Number.isFinite(+cu.temperature_2m))throw new Error('bad shape');
+      inp.wx={temp:+cu.temperature_2m,code:(cu.weather_code==null||cu.weather_code==='')?NaN:+cu.weather_code,wind:(cu.wind_speed_10m==null||cu.wind_speed_10m==='')?NaN:+cu.wind_speed_10m,gust:(cu.wind_gusts_10m==null||cu.wind_gusts_10m==='')?NaN:+cu.wind_gusts_10m,vis:(cu.visibility==null||cu.visibility==='')?NaN:+cu.visibility};
       const tt=Date.parse(String(cu.time||'')+(/Z$|[+-]\d\d:?\d\d$/.test(String(cu.time||''))?'':'Z'));
-      lines.push({src:'OPEN-METEO',model:true,t:Number.isFinite(tt)?svCT(tt):'—',txt:Math.round(inp.wx.temp)+'°F, '+(SV_WMO[inp.wx.code]||'weather code '+inp.wx.code)+(Number.isFinite(inp.wx.wind)?', wind '+Math.round(inp.wx.wind)+' mph':'')+(Number.isFinite(inp.wx.gust)?', gusts '+Math.round(inp.wx.gust)+' mph':'')+(Number.isFinite(inp.wx.vis)?', visibility '+(inp.wx.vis>=1609?(inp.wx.vis/1609).toFixed(1)+' mi':Math.round(inp.wx.vis)+' m'):'')+'.'});}
+      lines.push({src:'OPEN-METEO',model:true,t:Number.isFinite(tt)?svCT(tt):'—',txt:Math.round(inp.wx.temp)+'°F'+(Number.isFinite(inp.wx.code)?', '+(SV_WMO[inp.wx.code]||'weather code '+inp.wx.code):'')+(Number.isFinite(inp.wx.wind)?', wind '+Math.round(inp.wx.wind)+' mph':'')+(Number.isFinite(inp.wx.gust)?', gusts '+Math.round(inp.wx.gust)+' mph':'')+(Number.isFinite(inp.wx.vis)?', visibility '+(inp.wx.vis>=1609?(inp.wx.vis/1609).toFixed(1)+' mi':Math.round(inp.wx.vis)+' m'):'')+'.'});}
     catch(e){lines.push({src:'OPEN-METEO',model:true,t:'—',txt:'not available (weather request failed)',na:true});}
     /* 5. FIRMS hotspots already loaded by the FIRE layer */
     if(fresh.fire&&fresh.fire.okAt&&Array.isArray(fireS.list)){let best=null;fireS.list.forEach(f=>{const k=haversine(cam.lat,cam.lon,f.lat,f.lon);if(k<=50&&(!best||k<best.km))best={km:k,f};});
