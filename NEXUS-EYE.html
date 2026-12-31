@@ -479,6 +479,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--void);color:va
   #cctvDock .sv-actions button{min-height:34px}
   #cctvDock .sv-note{padding:0 10px 5px}
 }
+
+/* portrait overlap fix: Incident Packet collapses to a right-edge tab <=640px */
+@media(max-width:640px){
+  #incidentPanel{left:calc(8px + var(--safe-l));right:calc(8px + var(--safe-r));width:auto!important;bottom:calc(122px + var(--safe-b))!important;max-height:58dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #incidentPanel>b{display:block;min-height:34px;line-height:34px;cursor:pointer}
+  #incidentPanel.inc-collapsed{left:auto;right:calc(8px + var(--safe-r));bottom:auto!important;top:50%;transform:translateY(-50%);width:auto!important;padding:6px 10px!important;max-height:none;overflow:visible}
+  #incidentPanel.inc-collapsed>*:not(b){display:none!important}
+}
 </style>
 </head>
 <body>
@@ -5693,7 +5701,7 @@ setInterval(()=>{if(bootDone)loadQuakes();},5*60*1000);
 })();
 </script>
 <div class="egg">The globe is round. DoubleA checked. Twice. <small>Fine print: no flat-earthers were consulted, the cameras are real public feeds, and if the globe keeps spinning after you let go — that's inertia, not a conspiracy. Not perfect, just real.</small></div>
-<div id="incidentPanel" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(5,10,18,.94);border:1px solid #00ff87;border-radius:10px;padding:12px;width:min(320px,calc(100vw - 24px));color:#e8f8ee;font:13px system-ui">
+<div id="incidentPanel" style="position:fixed;right:12px;bottom:12px;z-index:45;background:rgba(5,10,18,.94);border:1px solid #00ff87;border-radius:10px;padding:12px;width:min(320px,calc(100vw - 24px));color:#e8f8ee;font:13px system-ui">
 <b style="color:#00ff87">INCIDENT PACKET</b>
 <input id="incTitle" placeholder="Incident title" style="width:100%;margin:8px 0 4px;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234">
 <input id="incWhere" placeholder="Location / zone" style="width:100%;margin:4px 0;padding:8px;font-size:16px;background:#0a0f18;color:#fff;border:1px solid #234">
@@ -5702,6 +5710,28 @@ setInterval(()=>{if(bootDone)loadQuakes();},5*60*1000);
 <button id="incCopy" style="background:#00ff87;color:#02120a;border:0;border-radius:6px;padding:9px 12px;font-weight:700;margin:6px 6px 0 0">COPY PACKET</button>
 <button id="incDl" style="background:transparent;color:#00ff87;border:1px solid #00ff87;border-radius:6px;padding:9px 12px;margin-top:6px">DOWNLOAD .MD</button>
 <div id="incOut" style="color:#9fb8aa;margin-top:8px;line-height:1.5"></div></div>
+<script>
+(function(){
+  var panel=document.getElementById('incidentPanel');if(!panel)return;
+  var head=panel.querySelector('b');if(!head)return;
+  var mq=window.matchMedia('(max-width:640px)');
+  function paint(){
+    var collapsed=panel.classList.contains('inc-collapsed');
+    head.setAttribute('aria-expanded',String(!collapsed));
+    head.textContent=collapsed?'INCIDENT PACKET +':'INCIDENT PACKET';
+  }
+  function apply(){
+    if(mq.matches){panel.classList.add('inc-collapsed');head.setAttribute('role','button');head.setAttribute('tabindex','0');}
+    else{panel.classList.remove('inc-collapsed');head.removeAttribute('role');head.removeAttribute('tabindex');head.removeAttribute('aria-expanded');head.textContent='INCIDENT PACKET';return;}
+    paint();
+  }
+  function toggle(){if(!mq.matches)return;panel.classList.toggle('inc-collapsed');paint();}
+  head.addEventListener('click',toggle);
+  head.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+  if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);
+  apply();
+})();
+</script>
 <script>
 function incText(){const hud=[...document.querySelectorAll('#hud button')].filter(b=>b.className.includes('on')||b.getAttribute('aria-pressed')==='true').map(b=>b.textContent.trim());
  return ['NEXUS EYE INCIDENT PACKET — '+new Date().toLocaleString(),
